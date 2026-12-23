@@ -5,76 +5,219 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F4F7F6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PT Center">
 <title>PT Digital Center</title>
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin="anonymous">
+<script>
+// ใช้ธีมที่เลือกไว้ก่อนวาดหน้า เพื่อไม่ให้หน้าจอกะพริบ
+(function(){var a='teal',m='auto';try{a=localStorage.getItem('pt_accent')||a;m=localStorage.getItem('pt_mode')||m;}catch(e){}
+var h=document.documentElement;h.setAttribute('data-accent',a);h.setAttribute('data-mode',m);})();
+</script>
 <style>
+/* ===== ธีม: สีหลัก (data-accent) × โหมด (data-mode: auto / light / dark) ===== */
+:root{
+  color-scheme:light;
+  --font:'Sarabun','TH Sarabun New',Tahoma,sans-serif;
+  --bg:#F4F7F6;--surface:#FFFFFF;--surface-2:#F7FAF9;--border:#E2E8E6;--ink:#0F1F1C;--muted:#56665F;
+  --input:#FFFFFF;--input-border:#C9D3D0;--side:#FFFFFF;
+  --accent:#0E7C6B;--accent-ink:#FFFFFF;--accent-soft:#E3F3EF;--accent-strong:#0A5F52;
+  --ok:#067647;--ok-soft:#E7F6EE;--warn:#93400A;--warn-soft:#FEF3E2;--warn-dot:#F79009;
+  --err:#B42318;--err-soft:#FDECEA;--err-solid:#D92D20;
+  --chip:#EEF2F1;--chip-ink:#344054;--overlay:rgba(15,23,42,.45);
+  --shadow:0 1px 2px rgba(15,31,28,.05),0 6px 18px rgba(15,31,28,.05);
+  --radius:14px;
+}
+html[data-accent="indigo"]{--bg:#F5F6FB;--surface-2:#F8F8FD;--border:#E4E5F1;--ink:#161638;--muted:#585A7A;--input-border:#CDCFE3;
+  --accent:#4F46E5;--accent-soft:#EEF0FF;--accent-strong:#4338CA;--chip:#EFF0F7}
+html[data-accent="blue"]{--bg:#F1F5F9;--surface-2:#F8FAFC;--border:#E2E8F0;--ink:#0F172A;--muted:#51627A;--input-border:#CBD5E1;
+  --accent:#0369A1;--accent-soft:#E0F2FE;--accent-strong:#075985;--chip:#EEF2F6}
+
 *{box-sizing:border-box}
-body{margin:0;background:#f1f5f9;color:#0f172a;font-family:Tahoma,sans-serif;font-size:14px;line-height:1.6}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
 .hide{display:none!important}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer;border:0;border-radius:8px;padding:8px 12px;background:#e2e8f0}
-button.primary{background:#0284c7;color:white}
-button.danger{background:#dc2626;color:white}
-button.ok{background:#059669;color:white}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--border);border-radius:10px;padding:7px 14px;background:var(--surface);color:var(--ink);font-weight:500;transition:background .15s,border-color .15s,color .15s}
+button:hover{background:var(--surface-2);border-color:var(--input-border)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+button.primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
+button.danger{background:transparent;border-color:transparent;color:var(--err)}
+button.danger:hover{background:var(--err-soft)}
+button.ok{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
 button:disabled{opacity:.5;cursor:not-allowed}
-input,select,textarea{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:white}
-input:disabled,select:disabled{background:#e2e8f0;color:#64748b}
-label{display:block;font-size:13px;color:#475569}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.icon-btn{display:inline-flex;align-items:center;gap:6px}
+input,select,textarea{width:100%;padding:9px 12px;border:1px solid var(--input-border);border-radius:10px;background:var(--input);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input:disabled,select:disabled{background:var(--surface-2);color:var(--muted)}
+input[type=checkbox]{accent-color:var(--accent)}
+label{display:block;font-size:14.5px;color:var(--muted)}
 h1,h2,h3,h4,p{margin-top:0}
-h2{font-size:21px}
-small,.muted{color:#64748b}
-#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0284c7,#6366f1)}
-.login-card{background:white;padding:25px;border-radius:16px;width:min(440px,100%)}
+h1,h2,h3,h4{color:var(--ink);line-height:1.3}
+h2{font-size:24px;font-weight:700}
+h3{font-size:19px;font-weight:700}
+h4{font-size:16.5px;font-weight:600}
+small,.muted{color:var(--muted)}
+a{color:var(--accent)}
+hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+.brand{display:flex;align-items:center;gap:10px}
+.brand b{font-size:17px;color:var(--ink)}
+.brand small{display:block;font-size:13px;line-height:1.3}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--bg)}
+.login-card{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);padding:28px;border-radius:20px;width:min(440px,100%)}
+.login-card .brand{margin-bottom:18px}
+.login-card form button{margin-top:4px}
 .field{margin-bottom:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 #app{display:flex;min-height:100vh}
-aside{width:240px;flex:none;background:#0f172a;color:white;padding:18px;height:100vh;position:sticky;top:0;overflow:auto}
-aside button{display:block;width:100%;text-align:left;margin-bottom:5px;background:#1e293b;color:white}
-aside button.active{background:#0284c7}
-main{flex:1;min-width:0;padding:22px}
-.panel,.metric,.launch{background:white;border-radius:12px;padding:15px;margin-bottom:12px}
-.metric b{font-size:25px;display:block;color:#0284c7}
-.launch{cursor:pointer;text-align:left;border-top:4px solid #0284c7}
-.launch strong{display:block;font-size:16px}
-.tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.tools input{width:260px}
+aside{width:250px;flex:none;background:var(--side);border-right:1px solid var(--border);padding:18px 12px;height:100vh;position:sticky;top:0;overflow:auto;display:flex;flex-direction:column}
+aside .brand{margin:0 8px 16px}
+aside button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:2px;background:transparent;border-color:transparent;color:var(--muted);padding:8px 12px}
+aside button:hover{background:var(--surface-2);color:var(--ink);border-color:transparent}
+aside button.active{background:var(--accent-soft);color:var(--accent-strong);font-weight:700}
+aside svg{flex:none}
+#who{font-size:14.5px;font-weight:600;margin:4px 12px}
+#version{margin:4px 12px;font-size:12px}
+main{flex:1;min-width:0;padding:24px 28px 40px;max-width:1440px}
+.page-head{display:flex;gap:8px;align-items:center;margin-bottom:16px}
+.page-head h2{margin:0;flex:1}
+.panel,.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px;box-shadow:var(--shadow)}
+.metric{padding:12px 16px;margin-bottom:0}
+.metric small{font-size:13.5px}
+.metric b{font-size:26px;display:block;color:var(--ink);line-height:1.25}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools input{width:280px}
 .tools select{width:auto}
-.table-wrap{overflow:auto;background:white;border-radius:12px}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}
-th{background:#f8fafc;white-space:nowrap}
-td button{padding:5px 9px;font-size:12px;margin:2px}
-.badge{display:inline-block;padding:2px 7px;border-radius:6px;background:#e2e8f0;font-size:12px;white-space:nowrap}
-.badge.green{background:#d1fae5;color:#065f46}
-.badge.red{background:#fee2e2;color:#991b1b}
-.badge.amber{background:#fef3c7;color:#92400e}
-.notice{padding:10px;border-radius:8px;background:#fef3c7;margin-bottom:12px}
-.error{background:#fee2e2;color:#991b1b}
-.avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#e2e8f0}
+.table-wrap{overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+th{background:var(--surface-2);white-space:nowrap;font-size:13.5px;color:var(--muted);font-weight:600}
+tbody tr:hover td{background:var(--surface-2)}
+td button{padding:4px 11px;font-size:14px;margin:2px}
+.badge{display:inline-block;padding:1px 10px;border-radius:999px;background:var(--chip);color:var(--chip-ink);font-size:13px;font-weight:500;white-space:nowrap}
+.badge.green{background:var(--ok-soft);color:var(--ok)}
+.badge.red{background:var(--err-soft);color:var(--err)}
+.badge.amber{background:var(--warn-soft);color:var(--warn)}
+.notice{padding:10px 14px;border-radius:12px;background:var(--warn-soft);color:var(--ink);margin-bottom:12px}
+.error{background:var(--err-soft);color:var(--err)}
+.avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--chip)}
 .chart{height:260px;position:relative}
 .month-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.locked{background:repeating-linear-gradient(45deg,#f1f5f9,#f1f5f9 7px,#e2e8f0 7px,#e2e8f0 14px)!important}
-#modal{position:fixed;inset:0;background:#0f172a88;z-index:100;display:grid;place-items:center;padding:15px}
-.dialog{background:white;border-radius:14px;width:min(850px,100%);max-height:92vh;overflow:auto}
-.dialog-head,.dialog-foot{padding:14px 18px;background:white;display:flex;justify-content:space-between;gap:8px;position:sticky;z-index:2}
-.dialog-head{top:0;border-bottom:1px solid #e2e8f0}
-.dialog-foot{bottom:0;border-top:1px solid #e2e8f0;justify-content:flex-end}
-.dialog-body{padding:18px}
-#busy{position:fixed;inset:0;z-index:200;background:#ffffffb8;display:grid;place-items:center;color:#0284c7;font-weight:bold}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:300;background:#0f172a;color:white;padding:12px 18px;border-radius:10px;max-width:90vw}
+.locked{background:repeating-linear-gradient(45deg,var(--surface-2),var(--surface-2) 7px,var(--border) 7px,var(--border) 14px)!important}
+.pick{display:flex;flex-wrap:wrap;gap:4px 14px;max-height:160px;overflow:auto;padding:8px 10px;border:1px solid var(--input-border);border-radius:10px;background:var(--input)}
+.pick label{display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
+textarea{min-height:70px}
+#modal{position:fixed;inset:0;background:var(--overlay);z-index:100;display:grid;place-items:center;padding:15px}
+.dialog{background:var(--surface);border:1px solid var(--border);border-radius:18px;width:min(860px,100%);max-height:92vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.dialog-head,.dialog-foot{padding:14px 20px;background:var(--surface);display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;z-index:2}
+.dialog-head{top:0;border-bottom:1px solid var(--border)}
+.dialog-head strong{font-size:17px}
+.dialog-foot{bottom:0;border-top:1px solid var(--border);justify-content:flex-end}
+.dialog-body{padding:20px}
+#busy{position:fixed;inset:0;z-index:200;background:var(--overlay);display:grid;place-items:center;color:#fff;font-weight:600}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:300;background:#1F2937;color:#fff;padding:12px 18px;border-radius:12px;max-width:90vw;display:flex;gap:10px;align-items:flex-start;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#toast.toast-ok{background:#05603A}
+#toast.toast-warn{background:#93370D}
+#toast.toast-err{background:#912018}
+#toast button{background:transparent;border:0;color:#fff;padding:0 4px;font-weight:700}
 pre{white-space:pre-wrap;word-break:break-word;font:inherit}
 #mobileMenu{display:none}
+button.loading{position:relative;color:transparent!important;pointer-events:none}
+button.loading::after{content:'';position:absolute;inset:0;margin:auto;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){button.loading::after{animation:none}button{transition:none}}
+#confirmBox{position:fixed;inset:0;background:var(--overlay);z-index:250;display:grid;place-items:center;padding:15px}
+#confirmBox .dialog{width:min(440px,100%)}
+#confirmBox button.danger{background:var(--err-solid);border-color:var(--err-solid);color:#fff}
+#confirmText{white-space:pre-wrap}
+.task{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.task-main{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.task-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none;margin-top:8px}
+.task.red .task-dot{background:var(--err-solid)}
+.task.amber .task-dot{background:var(--warn-dot)}
+.task.green .task-dot{background:var(--ok)}
+.task b{display:block}
+.task .act{flex:none}
+details.more{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 16px;margin:12px 0;box-shadow:var(--shadow)}
+details.more>summary{cursor:pointer;font-weight:600;color:var(--accent);padding:4px 0}
+.panel details.more{padding:6px 0;margin:8px 0 0;border:0;box-shadow:none}
+.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;margin-bottom:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px}
+.tabs button{border-color:transparent;background:transparent;color:var(--muted)}
+.tabs button.active{background:var(--accent-soft);color:var(--accent-strong);font-weight:700}
+label.check{display:flex;gap:8px;align-items:flex-start;margin:6px 0;color:var(--ink);font-size:15px}
+label.check input{width:auto;margin-top:5px}
+.hint{font-size:13px;min-height:16px;color:var(--muted)}
+.hint.pass{color:var(--ok)}
+.hint.fail{color:var(--err)}
+.month-grid .field.focus input{border:2px solid var(--accent);background:var(--accent-soft)}
+.sticky-save{position:sticky;bottom:0;background:var(--bg);padding:10px 0;z-index:5;display:flex;gap:10px;align-items:center}
+.kpi-cards{display:none}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;box-shadow:var(--shadow)}
+.kpi-card .row{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+#bottomNav{display:none}
+aside .mobile-only{display:none}
+kbd{font:inherit;font-size:12px;border:1px solid var(--border);border-radius:5px;padding:0 5px;color:var(--muted)}
+.theme-opt{display:inline-flex;align-items:center;gap:8px}
+.theme-opt.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);font-weight:700}
+.swatch{width:18px;height:18px;border-radius:50%;display:inline-block}
 @media(max-width:800px){
   #app{display:block}
   aside{display:none;width:100%;height:auto;position:relative}
-  aside.open{display:block}
-  main{padding:14px}
-  #mobileMenu{display:block;background:white;padding:10px;position:sticky;top:0;z-index:10}
+  aside.open{display:flex;position:fixed;inset:0;z-index:60;height:100%;overflow:auto}
+  aside .mobile-only{display:flex}
+  main{padding:16px 14px 100px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .metric{padding:10px 12px}
+  .metric b{font-size:21px}
+  h2{font-size:21px}
   .grid2,.grid3{grid-template-columns:1fr}
   .month-grid{grid-template-columns:repeat(3,1fr)}
   .tools input{width:100%}
   input,select,textarea{font-size:16px}
+  #bottomNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--border);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  #bottomNav button{flex:1;background:transparent;border-color:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;padding:5px 2px;color:var(--muted);border-radius:12px}
+  #bottomNav button.active{color:var(--accent-strong);font-weight:700;background:var(--accent-soft)}
+  .kpi-table{display:none}
+  .kpi-cards{display:block}
+  #toast{bottom:88px}
+  .task{flex-wrap:wrap}
+  .task .act{width:100%}
+  .task .act button{width:100%}
+  .sticky-save{bottom:72px}
+  kbd{display:none}
+  .page-head .label{display:none}
+}
+
+/* ===== โหมดมืด ===== */
+html[data-mode="dark"]{color-scheme:dark;
+  --bg:#0B1220;--surface:#131C2E;--surface-2:#18233A;--border:#24324D;--ink:#E6EAF2;--muted:#9EABC2;
+  --input:#0F1828;--input-border:#33445F;--side:#0F1828;
+  --ok:#4ADE9B;--ok-soft:#0B3326;--warn:#FCD34D;--warn-soft:#3A2A08;--warn-dot:#FBBF24;
+  --err:#FCA5A5;--err-soft:#3B1414;--err-solid:#DC2626;--chip:#1E293D;--chip-ink:#CBD5E1;
+  --overlay:rgba(0,0,0,.6);--shadow:none;
+  --accent:#2DD4BF;--accent-ink:#04201B;--accent-soft:#0F3A33;--accent-strong:#5EEAD4}
+html[data-mode="dark"][data-accent="indigo"]{--accent:#A5B4FC;--accent-ink:#13123A;--accent-soft:#25255A;--accent-strong:#C7D2FE}
+html[data-mode="dark"][data-accent="blue"]{--accent:#38BDF8;--accent-ink:#04131F;--accent-soft:#13314A;--accent-strong:#7DD3FC}
+@media (prefers-color-scheme: dark){
+  html[data-mode="auto"]{color-scheme:dark;
+    --bg:#0B1220;--surface:#131C2E;--surface-2:#18233A;--border:#24324D;--ink:#E6EAF2;--muted:#9EABC2;
+    --input:#0F1828;--input-border:#33445F;--side:#0F1828;
+    --ok:#4ADE9B;--ok-soft:#0B3326;--warn:#FCD34D;--warn-soft:#3A2A08;--warn-dot:#FBBF24;
+    --err:#FCA5A5;--err-soft:#3B1414;--err-solid:#DC2626;--chip:#1E293D;--chip-ink:#CBD5E1;
+    --overlay:rgba(0,0,0,.6);--shadow:none;
+    --accent:#2DD4BF;--accent-ink:#04201B;--accent-soft:#0F3A33;--accent-strong:#5EEAD4}
+  html[data-mode="auto"][data-accent="indigo"]{--accent:#A5B4FC;--accent-ink:#13123A;--accent-soft:#25255A;--accent-strong:#C7D2FE}
+  html[data-mode="auto"][data-accent="blue"]{--accent:#38BDF8;--accent-ink:#04131F;--accent-soft:#13314A;--accent-strong:#7DD3FC}
 }
 </style>
 </head>
@@ -82,8 +225,8 @@ pre{white-space:pre-wrap;word-break:break-word;font:inherit}
 
 <section id="login">
   <div class="login-card">
-    <h1>PT Digital Center</h1>
-    <p class="muted">หน่วยกายภาพบำบัด โรงพยาบาลเขื่องใน</p>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">PT</span>
+      <div><h1 style="margin:0;font-size:22px">PT Digital Center</h1><small>หน่วยกายภาพบำบัด โรงพยาบาลเขื่องใน</small></div></div>
     <div id="loginMsg"></div>
 
     <form id="loginForm">
@@ -100,8 +243,12 @@ pre{white-space:pre-wrap;word-break:break-word;font:inherit}
       </select></div>
       <div class="field"><label>ชื่อผู้ใช้ 3–30 ตัว</label><input name="username" pattern="[A-Za-z0-9._-]{3,30}" required></div>
       <div class="field"><label>รหัสผ่านใหม่อย่างน้อย 8 ตัว</label><input name="password" type="password" minlength="8" maxlength="256" required></div>
-      <div class="field"><label>เลข ก.</label><input name="licenseNo" maxlength="30"></div>
+      <div class="field" id="registerLicense"><label>เลข ก.</label><input name="licenseNo" maxlength="30"></div>
       <div class="field"><label>เบอร์โทร</label><input name="phone" maxlength="20"></div>
+      <div class="field">
+        <div id="privacyBox" class="notice" style="max-height:200px;overflow:auto;white-space:pre-wrap;font-size:12px">กำลังโหลดประกาศความเป็นส่วนตัว...</div>
+        <label><input type="checkbox" name="privacyAck" style="width:auto" required> ข้าพเจ้าได้อ่านและรับทราบประกาศความเป็นส่วนตัวแล้ว</label>
+      </div>
       <button class="primary" type="submit">ส่งลงทะเบียน</button>
       <button type="button" data-act="toggleRegister">กลับเข้าสู่ระบบ</button>
     </form>
@@ -112,30 +259,36 @@ pre{white-space:pre-wrap;word-break:break-word;font:inherit}
       <button type="button" data-act="saveApi" style="margin-top:7px">บันทึกลิงก์</button>
       <small>แนะนำให้เปิดผ่าน Apps Script /exec ก่อน</small>
     </div>
+    <p style="margin:18px 0 0;text-align:right"><button type="button" class="install-btn hide" data-act="installApp">ติดตั้งแอป</button> <button type="button" data-act="openTheme">การแสดงผล</button></p>
   </div>
 </section>
 
 <div id="application" class="hide">
   <div id="mobileMenu">
-    <button data-act="mobileMenu">เมนู</button>
     <span id="mobileTitle">PT Center</span>
   </div>
   <div id="app">
     <aside id="side">
-      <h3>PT Digital Center</h3>
-      <small>โรงพยาบาลเขื่องใน</small>
-      <div id="nav" style="margin-top:15px"></div>
+      <button type="button" class="mobile-only" data-act="mobileMenu">✕ ปิดเมนู</button>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">PT</span>
+        <div><b>PT Digital Center</b><small>โรงพยาบาลเขื่องใน</small></div></div>
+      <div id="nav"></div>
       <div id="moduleNav"></div>
       <hr>
       <div id="who"></div>
-      <button data-act="logout">ออกจากระบบ</button>
+      <button type="button" class="install-btn hide" data-act="installApp" id="installBtn">ติดตั้งแอป</button>
+      <button type="button" data-act="logout" id="logoutBtn">ออกจากระบบ</button>
       <small id="version"></small>
     </aside>
     <main>
-      <div class="tools"><h2 id="pageTitle" style="margin:0;flex:1">หน้าหลัก</h2><button data-act="refresh">รีเฟรช</button></div>
+      <div class="page-head"><h2 id="pageTitle">หน้าหลัก</h2>
+        <button type="button" class="icon-btn" data-act="openTheme" id="themeBtn" aria-label="การแสดงผล (ธีมสี)" title="การแสดงผล"></button>
+        <button type="button" class="icon-btn" data-act="toggleMode" id="modeBtn" aria-label="สลับโหมดมืดหรือสว่าง" title="สลับโหมดมืด/สว่าง"></button>
+        <button type="button" class="icon-btn" data-act="refresh" id="refreshBtn">รีเฟรช</button></div>
       <div id="content"></div>
     </main>
   </div>
+  <nav id="bottomNav" aria-label="เมนูหลัก"></nav>
 </div>
 
 <div id="modal" class="hide">
@@ -146,14 +299,19 @@ pre{white-space:pre-wrap;word-break:break-word;font:inherit}
   </div>
 </div>
 <div id="busy" class="hide">กำลังทำงาน กรุณารอสักครู่...</div>
-<div id="toast" class="hide"></div>
+<div id="toast" class="hide" role="status"></div>
+<div id="confirmBox" class="hide" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <div class="dialog-body" id="confirmText"></div>
+    <div class="dialog-foot"><button type="button" id="confirmNo">ยกเลิก</button><button type="button" id="confirmYes" class="primary">ยืนยัน</button></div>
+  </div>
+</div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
 <script>
 'use strict';
 
-// ต้องตรงกับ APP_VERSION ใน Code.gs
-const CLIENT_VERSION = 'v1.6.2';
+const CLIENT_VERSION = 'v1.9.1';
 const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbx20_L_a01MRmrUeaHh4PgVklj-bObTcx0iLak5Y1RGJFw7o1I2dj4P68fN1beSiwHmrw/exec';
 const API_TIMEOUT_MS = 120000;
 
@@ -173,12 +331,83 @@ const TITLES = {
   expiry:'ใบประกอบวิชาชีพ',users:'จัดการผู้ใช้',
   logs:'ประวัติการใช้งาน',settings:'ตั้งค่าระบบ',mods:'โมดูล',profile:'โปรไฟล์ของฉัน'
 };
+const ICONS = ['📁','🏥','🩺','💪','🦵','🧘','♿','🏃','📊','📈','📋','📝',
+  '📅','👥','👤','🎓','💊','🔔','📧','⚙️','🔗','📚','❤️','⭐'];
+
+// ไอคอนเส้น (24×24)
+const SVG_ICONS = {
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  kpi:'<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>',
+  person:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.6.8 2.6 2.6 3 5.5"/>',
+  expiry:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16c.6-1.3 1.5-2 2.5-2s1.9.7 2.5 2M14 10h4M14 13h3"/>',
+  profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  users:'<circle cx="10" cy="8" r="4"/><path d="M3 21c1.3-4 4-6 7-6 1.4 0 2.7.4 3.8 1.2M15.5 18.5l2 2 4-4"/>',
+  logs:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>',
+  mods:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  logout:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  palette:'<path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+  install:'<path d="M12 3v11M7.5 10 12 14.5 16.5 10M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  refresh:'<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/>'
+};
+function svg(name,size=20){
+  return '<svg aria-hidden="true" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (SVG_ICONS[name] || '') + '</svg>';
+}
+const THEMES = [['teal','เขียวน้ำทะเล','#0E7C6B'],['indigo','คราม','#4F46E5'],['blue','ฟ้า','#0369A1']];
+const MODES = [['auto','ตามเครื่อง'],['light','สว่าง'],['dark','มืด']];
+function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function isDark(){
+  const m = document.documentElement.dataset.mode;
+  return m === 'dark' || (m !== 'light' && !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches));
+}
+function renderThemeButtons(){
+  const bar = document.querySelector('meta[name=theme-color]');
+  if (bar) bar.content = cssVar('--bg');
+  if ($('modeBtn')) $('modeBtn').innerHTML = svg(isDark() ? 'sun' : 'moon');
+  if ($('themeBtn')) $('themeBtn').innerHTML = svg('palette');
+  if ($('refreshBtn')) $('refreshBtn').innerHTML = svg('refresh',18) + '<span class="label">รีเฟรช</span>';
+}
+function setTheme(accent,mode){
+  const h = document.documentElement;
+  if (accent){ h.dataset.accent = accent; storedSet('pt_accent',accent); }
+  if (mode){ h.dataset.mode = mode; storedSet('pt_mode',mode); }
+  renderThemeButtons();
+  if (ME && BOOT && PAGE === 'home' && $('modal').classList.contains('hide')){ destroyCharts(CHARTS); renderHome(); }
+}
+function openThemePicker(){
+  FORM = null;
+  const accent = document.documentElement.dataset.accent || 'teal';
+  const mode = document.documentElement.dataset.mode || 'auto';
+  modal('การแสดงผล',
+    '<h4>สีหลัก</h4><div class="tools">' + THEMES.map(t =>
+      '<button type="button" data-act="pickAccent" data-id="' + t[0] + '" class="theme-opt' + (accent === t[0] ? ' selected' : '') +
+      '" aria-pressed="' + (accent === t[0]) + '"><span class="swatch" style="background:' + t[2] + '"></span>' + t[1] + '</button>'
+    ).join('') + '</div>' +
+    '<h4>โหมด</h4><div class="tabs">' + MODES.map(m =>
+      '<button type="button" data-act="pickMode" data-id="' + m[0] + '" class="' + (mode === m[0] ? 'active' : '') +
+      '" aria-pressed="' + (mode === m[0]) + '">' + m[1] + '</button>'
+    ).join('') + '</div>' +
+    '<p><small>จำค่าที่เลือกไว้ในเครื่องนี้ · "ตามเครื่อง" จะเป็นโหมดมืดหรือสว่างตามที่ตั้งไว้ในโทรศัพท์หรือคอมพิวเตอร์</small></p>');
+}
+function chartTheme(){
+  if (!window.Chart) return;
+  Chart.defaults.color = cssVar('--muted');
+  Chart.defaults.borderColor = cssVar('--border');
+  Chart.defaults.font.family = "'Sarabun', Tahoma, sans-serif";
+}
 
 let TOKEN = '', ME = null, BOOT = null, PAGE = 'home';
 let KPI = null, PEOPLE = [], USERS = [], MODULES = [], SETTINGS = null;
 let FILTER = 'all', SEARCH = '', FORM = null, DIRTY = false;
 let BUSY = 0, SESSION_GENERATION = 0, LOAD_SEQUENCE = 0;
-let CHARTS = [], API_MEMORY = '';
+let CHARTS = [], MODAL_CHARTS = [], API_MEMORY = '';
+let CQI_CTX = null, ASK = null, BUSY_TIMER = null, KPI_FILTER_READY = false;
+const LONG_RPC = new Set(['syncKPI','pushKPI','sendRosterNow','sendReportNow','aiRefresh','backupNow',
+  'sendKpiReminderNow','installTriggersWeb','testEmail','uploadPhoto','getReportPreview','sendLineNow']);
 
 function storedGet(key,session=false){
   try { return (session ? sessionStorage : localStorage).getItem(key) || ''; }
@@ -193,15 +422,42 @@ function storedRemove(key,session=false){
   catch(e){}
 }
 
+// แสดงหน้าจอรอเฉพาะงานที่ใช้เวลานานกว่าครึ่งวินาที
 function busy(on){
   BUSY = Math.max(0,BUSY + (on ? 1 : -1));
-  $('busy').classList.toggle('hide',BUSY === 0);
+  clearTimeout(BUSY_TIMER);
+  if (BUSY === 0) $('busy').classList.add('hide');
+  else BUSY_TIMER = setTimeout(() => { if (BUSY > 0) $('busy').classList.remove('hide'); },500);
 }
-function toast(message){
-  $('toast').textContent = message || '';
-  $('toast').classList.remove('hide');
+// type: ok = สำเร็จ (หายเอง) / warn = มีข้อสังเกต / err = ไม่สำเร็จ (ค้างจนกดปิด)
+function toast(message,type='ok'){
+  const t = $('toast');
+  t.className = 'toast-' + type;
+  t.innerHTML = '<span>' + ({ok:'✓',warn:'⚠',err:'✕'}[type] || '') + '</span><span>' +
+    escapeHtml(message || '') + '</span>' +
+    (type === 'err' ? '<button type="button" data-act="hideToast" aria-label="ปิดข้อความ">✕</button>' : '');
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => $('toast').classList.add('hide'),5000);
+  if (type !== 'err') toast.timer = setTimeout(() => t.classList.add('hide'),type === 'warn' ? 8000 : 4000);
+}
+// กล่องยืนยันของระบบ — ปุ่มยืนยันบอกผลลัพธ์ของการกด
+function ask(message,opt={}){
+  return new Promise(resolve => {
+    const yes = $('confirmYes'), no = $('confirmNo');
+    $('confirmText').textContent = message;
+    yes.textContent = opt.ok || 'ยืนยัน';
+    yes.className = opt.danger ? 'danger' : 'primary';
+    no.textContent = opt.cancel || 'ยกเลิก';
+    $('confirmBox').classList.remove('hide');
+    const done = value => {
+      $('confirmBox').classList.add('hide');
+      yes.onclick = no.onclick = null; ASK = null;
+      resolve(value);
+    };
+    ASK = done;
+    yes.onclick = () => done(true);
+    no.onclick = () => done(false);
+    setTimeout(() => yes.focus(),0);
+  });
 }
 function loginMessage(message,ok=false){
   $('loginMsg').innerHTML = '<div class="notice ' + (ok ? '' : 'error') + '">' +
@@ -256,22 +512,44 @@ function avatar(person){
     ? '<img class="avatar" alt="" src="' + escapeHtml(person.photoUrl) + '">'
     : '<span class="badge">' + escapeHtml(String(person.fullName || 'PT').slice(0,2)) + '</span>';
 }
-function destroyCharts(){
-  CHARTS.forEach(chart => { try { chart.destroy(); } catch(e){} });
-  CHARTS = [];
+function iconSrc(value){
+  const m = String(value || '').match(/^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+  return m ? 'https://lh3.googleusercontent.com/d/' + m[1] : String(value || '');
+}
+function iconHtml(icon){
+  const s = String(icon || '📁');
+  return /^https:\/\//i.test(s)
+    ? '<img src="' + escapeHtml(iconSrc(s)) + '" alt="" style="width:22px;height:22px;object-fit:contain;vertical-align:middle;border-radius:4px">'
+    : escapeHtml(s);
+}
+function destroyCharts(list){
+  list.forEach(chart => { try { chart.destroy(); } catch(e){} });
+  list.length = 0;
 }
 function modal(title,body,foot=''){
+  destroyCharts(MODAL_CHARTS);
   $('modalTitle').textContent = title;
   $('modalBody').innerHTML = body;
   $('modalFoot').innerHTML = foot || button('ปิด','closeModal');
   $('modal').classList.remove('hide');
   DIRTY = false;
 }
+async function requestCloseModal(){
+  if (DIRTY && !(await ask('มีข้อมูลที่ยังไม่ได้บันทึก',{ok:'ปิดโดยไม่บันทึก',danger:true,cancel:'กลับไปแก้ต่อ'}))) return;
+  closeModal(true);
+}
 function closeModal(force=false){
-  if (!force && DIRTY && !confirm('มีข้อมูลที่ยังไม่ได้บันทึก ต้องการปิดหรือไม่?')) return;
   $('modal').classList.add('hide');
   FORM = null; DIRTY = false;
-  destroyCharts();
+  destroyCharts(MODAL_CHARTS);
+}
+function textarea(label,name,value='',max=1000){
+  return '<div class="field"><label>' + escapeHtml(label) + '</label><textarea name="' + name +
+    '" maxlength="' + max + '" rows="3">' + escapeHtml(value) + '</textarea></div>';
+}
+function link(url,label){
+  return /^https:\/\//i.test(url)
+    ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label) + '</a>' : '';
 }
 function formValues(){
   const form = $('editForm');
@@ -281,28 +559,36 @@ function showDetails(title,text){
   modal(title,'<pre>' + escapeHtml(text) + '</pre>');
 }
 async function copy(text){
-  try { await navigator.clipboard.writeText(text); toast('คัดลอกแล้ว'); }
+  try { await navigator.clipboard.writeText(text); toast('คัดลอกแล้ว วางในแชตหรืออีเมลได้เลย'); }
   catch(e){ showDetails('คัดลอกข้อความด้วยตนเอง',text); }
 }
 
 function getApiUrl(){
-  return API_MEMORY || storedGet('pt_gas_url') || DEFAULT_API_URL;
+  return API_MEMORY || DEFAULT_API_URL || storedGet('pt_gas_url');
 }
 function validApiUrl(value){
-  return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(value);
+  return /^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(value);
 }
 function clearSession(){
   SESSION_GENERATION++;
-  TOKEN = ''; ME = null; BOOT = null; KPI = null;
-  PEOPLE = []; USERS = []; MODULES = [];
+  TOKEN = ''; ME = null; BOOT = null; KPI = null; FILTER = 'all'; KPI_FILTER_READY = false;
+  PEOPLE = []; USERS = []; MODULES = []; FRESH = {}; LOGS = [];
   storedRemove('pt_token',true);
   storedRemove('pt_token');
   storedRemove('pt_boot_cache');
   closeModal(true);
+  destroyCharts(CHARTS);
   $('application').classList.add('hide');
   $('login').classList.remove('hide');
 }
 function api(name,...args){
+  const long = LONG_RPC.has(name);
+  if (long) busy(true);
+  const promise = apiRaw(name,...args);
+  if (long) promise.then(() => busy(false),() => busy(false));
+  return promise;
+}
+function apiRaw(name,...args){
   const request = {rpc:name,args:args};
   return new Promise((resolve,reject) => {
     let settled = false;
@@ -339,7 +625,7 @@ function api(name,...args){
     }
     const url = getApiUrl();
     if (!validApiUrl(url)){
-      finish(new Error('กรุณาบันทึกลิงก์ Web App /exec ที่ถูกต้อง'));
+      finish(new Error('ลิงก์ Web App ไม่ถูกต้อง กรุณาตรวจ DEFAULT_API_URL'));
       return;
     }
     fetch(url,{
@@ -351,25 +637,38 @@ function api(name,...args){
       const raw = await response.text();
       let envelope;
       try { envelope = JSON.parse(raw); }
-      catch(e){ throw new Error('ไม่ได้รับ JSON กรุณาตรวจ Deployment และสิทธิ์เข้าถึง'); }
+      catch(e){ throw new Error('ไม่ได้รับ JSON — ตรวจว่า Deploy เป็น Web app, Execute as: Me, Who has access: Anyone'); }
       finish(null,envelope);
-    }).catch(error => finish(error));
+    }).catch(error => finish(navigator.onLine === false
+      ? new Error('ไม่มีอินเทอร์เน็ต — เชื่อมต่อแล้วลองอีกครั้ง') : error));
   });
 }
-async function task(fn){
-  busy(true);
+// btn = ปุ่มที่กด: แสดงสถานะกำลังทำงานที่ปุ่มแทนการบังทั้งหน้า
+async function task(fn,btn=null){
+  if (btn){ btn.classList.add('loading'); btn.disabled = true; }
+  else busy(true);
   try { return await fn(); }
   catch(e){
-    if (!String(e.message).includes('SESSION_EXPIRED')){
-      if (ME) toast(e.message); else loginMessage(e.message);
+    const message = String(e.message || e);
+    if (!message.includes('SESSION_EXPIRED')){
+      if (ME) toast(message,'err'); else loginMessage(message);
+      // เซิร์ฟเวอร์ปฏิเสธเพราะยังใช้รหัสชั่วคราว — เปิดหน้าต่างเปลี่ยนรหัสให้ทันที
+      if (ME && message.includes('รหัสผ่านชั่วคราว') && !(FORM && FORM.type === 'password')){
+        openChangePassword(true);
+      }
     }
-  } finally { busy(false); }
+  } finally {
+    if (btn){ btn.classList.remove('loading'); btn.disabled = false; }
+    else busy(false);
+  }
 }
 function resultMessage(result){
   if (!result) throw new Error('เซิร์ฟเวอร์ไม่ส่งผลลัพธ์');
   const warnings = result.warnings || (result.sync && result.sync.warnings) || [];
-  if (warnings.length) showDetails(result.msg || 'ผลการดำเนินการ',warnings.join('\n'));
-  else toast(result.msg || (result.ok ? 'สำเร็จ' : 'ไม่สำเร็จ'));
+  if (warnings.length){
+    showDetails(result.msg || 'ผลการดำเนินการ',warnings.join('\n'));
+    toast(result.msg || 'มีข้อสังเกต','warn');
+  } else toast(result.msg || (result.ok ? 'สำเร็จ' : 'ไม่สำเร็จ'),result.ok ? 'ok' : 'err');
   return result.ok === true;
 }
 
@@ -379,36 +678,96 @@ async function doLogin(){
   const username = $('loginUser').value.trim(), password = $('loginPassword').value;
   if (!username || !password) return loginMessage('กรอกชื่อผู้ใช้และรหัสผ่าน');
   await task(async () => {
-    const result = await api('login',username,password);
+    const result = await api('login',username,password,wantPages('home'));
     if (!result.ok) return loginMessage(result.msg);
     TOKEN = result.token; ME = result.user;
     SESSION_GENERATION++;
     storedSet('pt_token',TOKEN,true);
     $('loginPassword').value = '';
-    await showApp();
+    await showApp(result.boot);
   });
 }
-async function showApp(){
+// ข้อมูลที่ขอพ่วงมาในรอบเดียวกับหน้าแรก
+const PAGE_RPC = {kpi:'listKPI',person:'listPersonnel',users:'listUsers',mods:'listModules',
+  settings:'getSettings',logs:'listLogs'};
+let FRESH = {};
+function wantPages(page,year){
+  if (page === 'home') return [['listKPI',''],['listPersonnel']];
+  return PAGE_RPC[page] ? [[PAGE_RPC[page],page === 'kpi' ? year || KPI && KPI.year || '' : undefined]] : [];
+}
+function isFresh(page){
+  return Date.now() - (FRESH[page] || 0) < (page === 'logs' ? 5000 : 120000);
+}
+let LOGS = [];
+function setPageData(page,result){
+  if (page === 'kpi') KPI = result;
+  if (page === 'person') PEOPLE = result;
+  if (page === 'users') USERS = result;
+  if (page === 'mods') MODULES = result;
+  if (page === 'settings') SETTINGS = result;
+  if (page === 'logs') LOGS = result;
+  FRESH[page] = Date.now();
+}
+function applyBoot(data){
+  BOOT = data; ME = data.me; FRESH = {};
+  const pages = data.pages || {};
+  Object.keys(PAGE_RPC).forEach(page => {
+    if (pages[PAGE_RPC[page]]) setPageData(page,pages[PAGE_RPC[page]]);
+  });
+}
+async function showApp(ready){
   const generation = SESSION_GENERATION;
-  const data = await api('getBootstrap',TOKEN);
+  const data = ready || await api('getBootstrap',TOKEN,{want:wantPages('home')});
   if (generation !== SESSION_GENERATION) return;
-  BOOT = data; ME = data.me;
+  applyBoot(data);
   $('login').classList.add('hide');
   $('application').classList.remove('hide');
   renderNav();
   if (BOOT.version !== CLIENT_VERSION){
-    toast('หน้าเว็บ ' + CLIENT_VERSION + ' ไม่ตรงกับเซิร์ฟเวอร์ ' + BOOT.version + ' กรุณาตรวจ Deployment');
+    toast('หน้าเว็บ ' + CLIENT_VERSION + ' ไม่ตรงกับเซิร์ฟเวอร์ ' + BOOT.version + ' กรุณาตรวจ Deployment','warn');
   }
   await navigate('home');
+  if (ME.mustChange) openChangePassword(true);
+  else if (needsPrivacy()) openPrivacy(true);
+}
+function needsPrivacy(){
+  return !!(ME && BOOT && BOOT.privacy && ME.personnelId && ME.personnelId !== 'PT-ADMIN' &&
+    ME.privacyVersion !== BOOT.privacy.version);
+}
+function openPrivacy(ask){
+  FORM = null;
+  modal('ประกาศความเป็นส่วนตัว',
+    '<pre>' + escapeHtml(BOOT.privacy.text) + '</pre>' +
+    '<small>ฉบับ ' + escapeHtml(BOOT.privacy.version) + '</small>' +
+    (ask ? '<div class="notice" style="margin-top:10px">กรุณาอ่านและกดรับทราบประกาศฉบับนี้</div>' : ''),
+    ask ? button('ไว้ภายหลัง','closeModal') + button('รับทราบ','acceptPrivacy','','primary')
+        : button('ปิด','closeModal'));
+}
+async function loadPrivacyBox(){
+  try {
+    const notice = await api('getPrivacyNotice');
+    $('privacyBox').textContent = notice.text;
+  } catch(e){
+    $('privacyBox').textContent = 'โหลดประกาศไม่สำเร็จ: ' + e.message;
+  }
+}
+// ผู้ช่วยนักกายภาพบำบัดไม่มีเลข ก. จึงไม่ต้องกรอก
+function toggleRegisterLicense(){
+  const form = $('registerForm'), hide = form.elements.position.value === POSITIONS[1];
+  $('registerLicense').classList.toggle('hide',hide);
+  form.elements.licenseNo.disabled = hide;
 }
 async function doRegister(){
   const form = $('registerForm');
   if (!form.reportValidity()) return;
   await task(async () => {
-    const result = await api('register',Object.fromEntries(new FormData(form).entries()));
+    const data = Object.fromEntries(new FormData(form).entries());
+    data.privacyAck = form.elements.privacyAck.checked;
+    const result = await api('register',data);
     loginMessage(result.msg,result.ok);
     if (result.ok){
       form.reset();
+      toggleRegisterLicense();
       $('registerForm').classList.add('hide');
       $('loginForm').classList.remove('hide');
     }
@@ -427,37 +786,47 @@ function renderNav(){
   const pages = ['home','kpi','person','expiry','profile']
     .concat(ME.role === 'admin' ? ['users','logs','settings','mods'] : []);
   $('nav').innerHTML = pages.map(page =>
-    '<button data-page="' + page + '" class="' + (PAGE === page ? 'active' : '') + '">' +
-      escapeHtml(TITLES[page]) + '</button>'
+    '<button type="button" data-page="' + page + '" class="' + (PAGE === page ? 'active' : '') + '"' +
+      (PAGE === page ? ' aria-current="page"' : '') + '>' + svg(page) + escapeHtml(TITLES[page]) + '</button>'
   ).join('');
   $('moduleNav').innerHTML = (BOOT.modules || []).map(m =>
-    button(m.icon + ' ' + m.name,'openModule',m.url)
+    '<button type="button" data-act="openModule" data-id="' + escapeHtml(m.url) + '">' +
+      iconHtml(m.icon) + ' ' + escapeHtml(m.name) + '</button>'
   ).join('');
-  $('who').textContent = ME.fullName + ' (' + ME.role + ')';
+  $('who').textContent = ME.fullName + (ME.role === 'admin' ? ' (ผู้ดูแลระบบ)' : '');
+  const bottom = [['home','หน้าแรก'],['kpi','KPI'],['expiry','ใบประกอบ'],['profile','ฉัน']];
+  $('bottomNav').innerHTML = bottom.map(b =>
+    '<button type="button" data-page="' + b[0] + '" class="' + (PAGE === b[0] ? 'active' : '') + '">' +
+      svg(b[0],22) + b[1] + '</button>'
+  ).join('') + '<button type="button" data-act="mobileMenu">' + svg('menu',22) + 'เพิ่มเติม</button>';
+  $('logoutBtn').innerHTML = svg('logout') + 'ออกจากระบบ';
+  $('installBtn').innerHTML = svg('install') + 'ติดตั้งแอป';
+  renderThemeButtons();
   $('version').textContent = 'Client ' + CLIENT_VERSION + ' / Server ' + BOOT.version;
 }
 
-async function refreshBoot(){
+// โหลดข้อมูลหน้าแรกพร้อมหน้าที่เปิดอยู่ในรอบเดียว
+async function refreshBoot(year,fresh=false){
   const generation = SESSION_GENERATION;
-  const data = await api('getBootstrap',TOKEN);
+  const data = await api('getBootstrap',TOKEN,{want:wantPages(PAGE,year),fresh:fresh});
   if (generation !== SESSION_GENERATION) return;
-  BOOT = data; ME = data.me;
+  applyBoot(data);
   renderNav();
   if (BOOT.version !== CLIENT_VERSION){
-    toast('หน้าเว็บและเซิร์ฟเวอร์คนละเวอร์ชัน กรุณาตรวจ Deployment');
+    toast('หน้าเว็บและเซิร์ฟเวอร์คนละเวอร์ชัน กรุณาตรวจ Deployment','warn');
   }
 }
 
 async function navigate(page){
   if (!ME || !TITLES[page]) return;
   if (['users','logs','settings','mods'].includes(page) && ME.role !== 'admin'){
-    toast('เฉพาะผู้ดูแลระบบ'); return;
+    toast('หน้านี้สำหรับผู้ดูแลระบบ','warn'); return;
   }
   PAGE = page;
   $('pageTitle').textContent = TITLES[page];
   $('mobileTitle').textContent = TITLES[page];
   $('side').classList.remove('open');
-  renderNav(); destroyCharts();
+  renderNav(); destroyCharts(CHARTS);
   const sequence = ++LOAD_SEQUENCE;
   $('content').innerHTML = '<div class="panel">กำลังโหลด...</div>';
 
@@ -465,102 +834,166 @@ async function navigate(page){
   if (page === 'profile'){ renderProfile(); return; }
   if (page === 'expiry'){ renderExpiry(); return; }
 
-  if (page === 'kpi'){
-    const result = await api('listKPI',TOKEN,KPI && KPI.year || BOOT.kpi.current);
+  if (!isFresh(page)){
+    const result = page === 'kpi'
+      ? await api('listKPI',TOKEN,KPI && KPI.year || BOOT.kpi.current)
+      : await api(PAGE_RPC[page],TOKEN);
     if (sequence !== LOAD_SEQUENCE || !ME) return;
-    KPI = result; renderKpi(); return;
+    setPageData(page,result);
   }
-  const fn = {person:'listPersonnel',users:'listUsers',mods:'listModules',
-    settings:'getSettings',logs:'listLogs'}[page];
-  const result = await api(fn,TOKEN);
-  if (sequence !== LOAD_SEQUENCE || !ME) return;
-  if (page === 'person'){ PEOPLE = result; renderPeople(); }
-  if (page === 'users'){ USERS = result; renderUsers(); }
-  if (page === 'mods'){ MODULES = result; renderModules(); }
-  if (page === 'settings'){ SETTINGS = result; renderSettings(); }
-  if (page === 'logs') renderLogs(result);
+  if (page === 'kpi') renderKpi();
+  if (page === 'person') renderPeople();
+  if (page === 'users') renderUsers();
+  if (page === 'mods') renderModules();
+  if (page === 'settings') renderSettings();
+  if (page === 'logs') renderLogs(LOGS);
+}
+
+function taskCard(color,title,detail,action){
+  return '<div class="task ' + color + '"><div class="task-main"><span class="task-dot" aria-hidden="true"></span><div><b>' +
+    escapeHtml(title) + '</b><small>' + escapeHtml(detail) + '</small></div></div><div class="act">' + (action || '') + '</div></div>';
+}
+function pageButton(label,page,filter='',kind='primary'){
+  return '<button type="button" class="' + kind + '" data-page="' + page + '"' +
+    (filter ? ' data-filter="' + escapeHtml(filter) + '"' : '') + '>' + escapeHtml(label) + '</button>';
 }
 
 function renderHome(){
-  const s = BOOT.stats, k = BOOT.kpi, c = k.cur;
-  const pages = ['kpi','person','expiry','profile']
-    .concat(ME.role === 'admin' ? ['users','logs','settings','mods'] : []);
-  const notices = [];
-  if (s.pending) notices.push('ผู้ใช้รออนุมัติ ' + s.pending + ' บัญชี');
-  if (s.failedJobs) notices.push('งานอัตโนมัติล้มเหลว ' + s.failedJobs + ' รายการ');
-  if (c.overdue) notices.push('KPI ค้างรายงาน ' + c.overdue + ' ตัว');
+  const s = BOOT.stats, k = BOOT.kpi, c = k.cur, admin = ME.role === 'admin';
+  const tasks = [];
+  if (ME.mustChange) tasks.push(taskCard('red','เปลี่ยนรหัสผ่านชั่วคราว',
+    'ต้องเปลี่ยนก่อนจึงจะบันทึกข้อมูลได้',button('เปลี่ยนรหัสผ่าน','changePassword','','primary')));
+  (k.mine || []).forEach(m => tasks.push(taskCard('amber',m.code + ' ' + m.name,
+    'ยังไม่ได้บันทึกผลเดือน ' + m.missingMonths.join(', ') +
+      (m.year && m.year !== BOOT.kpi.fy ? ' (ปีงบ ' + m.year + ')' : ''),button('บันทึกผล','recordKpi',m.id,'primary'))));
+  const myLicense = ((BOOT.expiry || {}).roster || []).find(p => p.id === ME.personnelId);
+  if (myLicense){
+    const color = myLicense.days == null || myLicense.need ? 'amber' : myLicense.days <= 90 ? 'red' : 'green';
+    tasks.push(taskCard(myLicense.days != null && myLicense.days <= 90 ? 'red' : color,'ใบประกอบวิชาชีพของฉัน',
+      daysText(myLicense.days) + ' · PTCEU ' + myLicense.licenseScore + '/' + BOOT.expiry.target +
+        (myLicense.need ? ' (ขาดอีก ' + myLicense.need + ')' : ' — ครบแล้ว'),
+      button('อัปเดตคะแนน','myProfile')));
+  }
+  if (needsPrivacy()) tasks.push(taskCard('amber','รับทราบประกาศความเป็นส่วนตัว',
+    'มีประกาศฉบับใหม่ที่ยังไม่ได้กดรับทราบ',button('อ่านและรับทราบ','askPrivacy')));
+  if (admin){
+    if (s.pending) tasks.push(taskCard('amber','ผู้ใช้รออนุมัติ ' + s.pending + ' บัญชี',
+      'ตรวจแล้วกดอนุมัติให้เข้าใช้งาน',pageButton('ไปอนุมัติ','users')));
+    if (s.failedJobs) tasks.push(taskCard('red','งานอัตโนมัติล้มเหลว ' + s.failedJobs + ' รายการ',
+      'ดูสาเหตุในหน้าตั้งค่า แท็บระบบ',pageButton('ดูสาเหตุ','settings','system')));
+    if (c.overdue) tasks.push(taskCard('amber','KPI ค้างรายงาน ' + c.overdue + ' ตัว',
+      'ปีงบประมาณ ' + (k.current || '-'),pageButton('ดู KPI ที่ค้าง','kpi','overdue')));
+    if (s.expired || s.expSoon) tasks.push(taskCard(s.expired ? 'red' : 'amber',
+      'ใบประกอบหมดอายุ ' + s.expired + ' คน · ใกล้หมดอายุ ' + s.expSoon + ' คน','ภายใน 180 วัน',
+      pageButton('ดูรายชื่อ','expiry')));
+  }
+  if (!tasks.length || (!admin && !(k.mine || []).length)){
+    tasks.push(taskCard('green','ไม่มี KPI ค้างที่คุณรับผิดชอบ',
+      (k.mine ? 'ดู KPI ทั้งหมดของหน่วยได้ที่เมนู KPI' : ''),pageButton('ดู KPI','kpi','','')));
+  }
+  const openPref = storedGet('pt_overview_open');
+  const open = openPref ? openPref === '1' : admin;   // แอดมินเปิดภาพรวมไว้เป็นค่าเริ่มต้น
 
   $('content').innerHTML =
-    '<div class="panel">สวัสดี คุณ' + escapeHtml(ME.fullName) + '</div>' +
-    (notices.length ? '<div class="notice">' + escapeHtml(notices.join(' | ')) + '</div>' : '') +
-    '<div class="grid">' + pages.map(p =>
-      '<button class="launch" data-page="' + p + '"><strong>' + escapeHtml(TITLES[p]) + '</strong><small>เปิดใช้งาน</small></button>'
-    ).join('') + '</div>' +
-    '<h3>ภาพรวมบุคลากร</h3><div class="grid">' +
-    metric('บุคลากรที่อยู่ในทะเบียนใช้งาน',s.total) +
-    metric('นักกายภาพบำบัด',s.pt) + metric('ผู้ช่วย',s.pta) +
+    '<p style="margin:0 0 10px">สวัสดี คุณ' + escapeHtml(ME.fullName) + '</p>' +
+    '<h3 style="margin-bottom:8px">สิ่งที่ต้องทำ</h3>' + tasks.join('') +
+    '<details class="more" id="overview"' + (open ? ' open' : '') + '><summary>ภาพรวมหน่วยงาน</summary>' +
+    '<h4>บุคลากร</h4><div class="grid">' +
+    metric('บุคลากรในทะเบียน',s.total) + metric('นักกายภาพบำบัด',s.pt) + metric('ผู้ช่วยนักกายภาพบำบัด',s.pta) +
     metric('ใบประกอบใกล้หมดอายุ',s.expSoon) + metric('หมดอายุแล้ว',s.expired) +
-    metric('คะแนนยังไม่ถึงเป้า',s.lowScore) + '</div>' +
-    '<h3>KPI ปีงบประมาณ ' + escapeHtml(k.current || '-') + '</h3><div class="grid">' +
+    metric('คะแนน PTCEU ยังไม่ถึงเป้า',s.lowScore) + '</div>' +
+    '<h4>KPI ปีงบประมาณ ' + escapeHtml(k.current || '-') + '</h4><div class="grid">' +
     metric('ทั้งหมด',c.total) + metric('ผ่าน',c.pass) + metric('ไม่ผ่าน',c.fail) +
     metric('ค้างรายงาน',c.overdue) + metric('รอข้อมูล',c.waiting) +
     metric('ความสำเร็จเฉลี่ย',c.avg + '%') + '</div>' +
     '<div class="grid2"><div class="panel"><h4>ผลการประเมิน</h4><div class="chart"><canvas id="homeChart"></canvas></div></div>' +
-    '<div class="panel"><h4>ต้องเร่งแก้ไข</h4>' +
-    ((k.risk || []).map(item => '<p>' + escapeHtml(item.code + ' ' + item.name) + '</p>').join('') || '<p>ไม่พบ KPI ที่ไม่ผ่านในข้อมูลที่มี</p>') +
+    '<div class="panel"><h4>KPI ที่ไม่ผ่าน</h4>' +
+    ((k.risk || []).map(item => '<p>' + escapeHtml(item.code + ' ' + item.name) + '</p>').join('') || '<p>ไม่มี</p>') +
     '<h4>ค้างรายงาน</h4>' +
-    ((k.overdue || []).map(item => '<p>' + escapeHtml(item.code + ': ' + item.missingMonths.join(', ')) + '</p>').join('') || '<p>ไม่มีรายการค้าง</p>') +
+    ((k.overdue || []).map(item => '<p>' + escapeHtml(item.code + ': ' + item.missingMonths.join(', ')) + '</p>').join('') || '<p>ไม่มี</p>') +
     '</div></div>' +
-    (BOOT.ai ? '<div class="panel"><h3>บทวิเคราะห์ AI</h3><pre>' +
-      escapeHtml(BOOT.ai.text) + '</pre><small>ต้องทบทวนโดยผู้รับผิดชอบ</small></div>' : '') +
-    (ME.role === 'admin' ? '<div class="tools">' +
-      button('พรีวิวรายงาน','previewReport') + button('วิเคราะห์ AI','ai') + '</div>' : '');
-
-  if (window.Chart){
+    (BOOT.ai ? '<div class="panel"><h4>บทวิเคราะห์ AI</h4><pre>' +
+      escapeHtml(BOOT.ai.text) + '</pre><small>ร่างจาก AI — ผู้รับผิดชอบต้องทบทวนก่อนใช้</small></div>' : '') +
+    (admin ? '<div class="tools">' + button('พรีวิวรายงานประจำเดือน','previewReport') +
+      button('ให้ AI วิเคราะห์ KPI','ai') + '</div>' : '') +
+    '</details>';
+  const overview = $('overview');
+  const drawChart = () => {
+    if (!overview.open || CHARTS.length || !overview.isConnected) return;
+    if (!window.Chart){ window.addEventListener('load',drawChart,{once:true}); return; }
+    chartTheme();
     CHARTS.push(new Chart($('homeChart'),{
       type:'doughnut',
       data:{
-        labels:['ผ่าน','ไม่ผ่าน','ไม่มีเกณฑ์','รอข้อมูล'],
+        labels:['ผ่าน','ไม่ผ่าน','ยังไม่ตั้งเป้า','รอข้อมูล'],
         datasets:[{data:[c.pass,c.fail,c.noTarget,c.waiting],
-          backgroundColor:['#10b981','#ef4444','#f59e0b','#cbd5e1']}]
+          backgroundColor:['#12B76A','#F04438','#F79009',cssVar('--chip')],borderColor:cssVar('--surface')}]
       },
       options:{responsive:true,maintainAspectRatio:false}
     }));
-  }
+  };
+  overview.addEventListener('toggle',() => { storedSet('pt_overview_open',overview.open ? '1' : '0'); drawChart(); });
+  drawChart();
 }
 
 /* ================= KPI ================= */
 
 function kpiStatus(k){
-  return k.pass === true ? badge('ผ่าน','green') :
-    k.pass === false ? badge('ไม่ผ่าน','red') :
-    k.hasData ? badge('ไม่มีเกณฑ์','amber') :
+  return k.pass === true ? badge('✓ ผ่าน','green') :
+    k.pass === false ? badge('✕ ไม่ผ่าน','red') :
+    k.hasData ? badge('ยังไม่ตั้งเป้า','amber') :
     badge(k.notDue ? 'ยังไม่ถึงรอบ' : 'รอข้อมูล');
 }
 function myKpi(k){
+  if (typeof k.mine === 'boolean') return k.mine;   // เซิร์ฟเวอร์เทียบกับชื่อที่ล็อกอินแล้ว
   const owner = String(k.owner || '').toLowerCase();
   const username = String(ME.username || '').toLowerCase();
   const name = String(ME.fullName || '').toLowerCase();
-  return owner.includes('ทุกคน') || (username && owner.includes(username)) ||
+  return (k.ownerIds || []).includes(ME.personnelId) ||
+    owner.includes('ทุกคน') || (username && owner.includes(username)) ||
     (name && owner.includes(name));
+}
+function kpiBadges(k){
+  return badge(k.freq) +
+    (k.overdue ? ' ' + badge('ค้าง ' + k.missingMonths.join(', '),'red') : '') +
+    (k.cqiTotal ? ' ' + badge(k.cqiOpen ? 'CQI เปิด ' + k.cqiOpen : 'CQI ปิดแล้ว ' + k.cqiTotal,
+      k.cqiOpen ? 'amber' : 'green') : k.pass === false ? ' ' + badge('ยังไม่มี CQI','red') : '');
+}
+function kpiActions(k){
+  return button(ME.role === 'admin' ? 'แก้ไข' : 'บันทึกผล','editKpi',k.id,k.overdue ? 'primary' : '') +
+    button('ดูกราฟ / CQI','viewKpi',k.id) +
+    (ME.role === 'admin' ? button('ลบ','deleteKpi',k.id,'danger') : '');
+}
+// ตัวกรองเริ่มต้น: ใช้ค่าที่เลือกล่าสุด หรือ "ของฉัน" ถ้าผู้ใช้มี KPI ที่รับผิดชอบ
+function initKpiFilter(){
+  if (KPI_FILTER_READY) return;
+  KPI_FILTER_READY = true;
+  const saved = storedGet('pt_kpi_filter_' + ME.userId);
+  if (saved) FILTER = saved;
+  else if (ME.role !== 'admin' && KPI.rows.some(myKpi)) FILTER = 'mine';
 }
 
 function renderKpi(){
-  const s = KPI.summary;
+  initKpiFilter();
+  const s = KPI.summary, admin = ME.role === 'admin';
   $('content').innerHTML = '<div class="tools">' +
-    '<select id="yearSelect">' + KPI.years.map(y =>
-      '<option ' + (y === KPI.year ? 'selected' : '') + '>' + escapeHtml(y) + '</option>'
-    ).join('') + '</select>' + button('Export CSV','exportKpi') +
-    (ME.role === 'admin' ? button('เพิ่ม KPI','editKpi','','primary') +
-      button('ดึงจาก Drive','syncKpi') + button('ส่งกลับ Drive','pushKpi') : '') +
-    '</div><div class="grid">' + metric('ทั้งหมด',s.total) + metric('ผ่าน',s.pass) +
+    '<select id="yearSelect" aria-label="ปีงบประมาณ">' + KPI.years.map(y =>
+      '<option value="' + escapeHtml(y) + '" ' + (y === KPI.year ? 'selected' : '') + '>ปีงบ ' + escapeHtml(y) + '</option>'
+    ).join('') + '</select>' +
+    (admin ? button('เพิ่ม KPI','editKpi','','primary') : '') +
+    button('ดาวน์โหลด CSV','exportKpi') + '</div>' +
+    (admin ? '<details class="more"><summary>ซิงก์กับไฟล์ KPI ต้นฉบับใน Drive</summary>' +
+      '<p><small>"อัปเดตจากไฟล์ต้นฉบับ" ดึงตัวเลขจากไฟล์มาเติมในระบบ · "บันทึกลงไฟล์ต้นฉบับ" เขียนผลจากระบบกลับไปในไฟล์ ' +
+      '(สำรองไฟล์ให้ก่อนอัตโนมัติ ไม่เขียนทับเซลล์สูตร)</small></p>' +
+      button('อัปเดตจากไฟล์ต้นฉบับ','syncKpi') + button('บันทึกลงไฟล์ต้นฉบับ','pushKpi') + '</details>' : '') +
+    '<div class="grid">' + metric('ทั้งหมด',s.total) + metric('ผ่าน',s.pass) +
     metric('ไม่ผ่าน',s.fail) + metric('ค้างรายงาน',s.overdue) + '</div>' +
     '<div class="tools">' +
-    ['all','mine','overdue','pass','fail','wait'].map((f,i) =>
-      button(['ทั้งหมด','ของฉัน','ค้างรายงาน','ผ่าน','ไม่ผ่าน','รอข้อมูล'][i],
+    ['mine','all','overdue','pass','fail','wait'].map(f =>
+      button({mine:'ของฉัน (' + KPI.rows.filter(myKpi).length + ')',all:'ทั้งหมด',overdue:'ค้างรายงาน',pass:'ผ่าน',fail:'ไม่ผ่าน',wait:'รอข้อมูล'}[f],
         'filterKpi',f,FILTER === f ? 'primary' : '')
     ).join('') +
-    '<input id="kpiSearch" placeholder="ค้นหา KPI / ผู้รับผิดชอบ" value="' + escapeHtml(SEARCH) + '">' +
+    '<input id="kpiSearch" placeholder="ค้นหาชื่อ KPI หรือผู้รับผิดชอบ" value="' + escapeHtml(SEARCH) + '">' +
     '</div><div id="kpiTable"></div>';
   renderKpiRows();
 }
@@ -575,94 +1008,195 @@ function renderKpiRows(){
     if (FILTER === 'wait' && k.hasData) return false;
     return (k.code + ' ' + k.name + ' ' + k.owner).toLowerCase().includes(query);
   });
-  $('kpiTable').innerHTML = table(
-    ['รหัส','ตัวชี้วัด / ความถี่','เป้าหมาย','YTD','สถานะ','ผู้รับผิดชอบ','จัดการ'],
+  const empty = FILTER === 'mine'
+    ? 'ไม่พบ KPI ที่มีชื่อ "' + ME.fullName + '" ในช่องผู้รับผิดชอบ — กด "ทั้งหมด" เพื่อดู KPI ของหน่วย'
+    : 'ไม่พบ KPI ตามเงื่อนไขนี้';
+  $('kpiTable').innerHTML = '<div class="kpi-table">' + (rows.length ? table(
+    ['รหัส','ตัวชี้วัด','เป้าหมาย','ผลสะสม','สถานะ','ผู้รับผิดชอบ',''],
     rows.map(k => [
       escapeHtml(k.code),
-      escapeHtml(k.name) + '<br>' + badge(k.freq) +
-        (k.overdue ? '<br>' + badge('ค้าง: ' + k.missingMonths.join(', '),'red') : ''),
+      escapeHtml(k.name) + '<br>' + kpiBadges(k),
       escapeHtml(k.target || '-'),
-      escapeHtml(k.ytd === '' ? '-' : k.ytd) +
-        '<br><small>' + escapeHtml(k.lastMonth) + '</small>',
-      kpiStatus(k),escapeHtml(k.owner),
-      button('กราฟ','viewKpi',k.id) +
-      button(ME.role === 'admin' ? 'แก้ไข' : 'บันทึกผล','editKpi',k.id) +
-      (ME.role === 'admin' ? button('ลบ','deleteKpi',k.id,'danger') : '')
+      escapeHtml(k.ytd === '' ? '-' : k.ytd) + '<br><small>' + escapeHtml(k.lastMonth) + '</small>',
+      kpiStatus(k),escapeHtml(k.owner),kpiActions(k)
     ])
-  );
+  ) : '<div class="panel">' + escapeHtml(empty) + '</div>') + '</div>' +
+  '<div class="kpi-cards">' + (rows.map(k =>
+    '<div class="kpi-card"><div class="row"><b>' + escapeHtml(k.code) + '</b>' + kpiStatus(k) + '</div>' +
+    '<div>' + escapeHtml(k.name) + '</div>' +
+    '<small>เป้า ' + escapeHtml(k.target || '-') + ' · ผลสะสม ' + escapeHtml(k.ytd === '' ? '-' : k.ytd) +
+      (k.owner ? ' · ' + escapeHtml(k.owner) : '') + '</small>' +
+    '<div style="margin-top:4px">' + kpiBadges(k) + '</div>' +
+    '<div class="tools" style="margin:8px 0 0">' + kpiActions(k) + '</div></div>'
+  ).join('') || '<div class="panel">' + escapeHtml(empty) + '</div>') + '</div>';
+}
+
+// เดือนสุดท้ายที่ถึงรอบแล้วของปีงบนั้น (-1 = ยังไม่เริ่มปี)
+function monthLimit(year){
+  const fy = Number(BOOT.kpi.fy || BOOT.kpi.current), y = Number(year);
+  return y < fy ? 11 : y > fy ? -1 : Number(BOOT.kpi.monthIdx == null ? 11 : BOOT.kpi.monthIdx);
+}
+function monthField(i,value){
+  return '<div class="field" data-month="' + i + '"><label>' + MONTHS[i] + '</label>' +
+    '<input name="m' + i + '" type="number" step="any" inputmode="decimal" value="' + escapeHtml(value) + '">' +
+    '<div class="hint" id="hint' + i + '"></div></div>';
+}
+// เทียบค่าที่กรอกกับเป้าทันทีขณะพิมพ์
+function monthHint(i){
+  const form = $('editForm'), el = $('hint' + i);
+  if (!form || !el || !FORM || FORM.type !== 'kpi') return;
+  const o = FORM.original, input = form.elements['m' + i], v = input.value.trim();
+  el.className = 'hint';
+  if (input.disabled || v === '' || o.targetVal == null || !o.targetOp){ el.textContent = ''; return; }
+  const a = Number(v), t = Number(o.targetVal), op = o.targetOp;
+  const pass = op === '>=' ? a >= t : op === '>' ? a > t : op === '<=' ? a <= t : op === '<' ? a < t : a === t;
+  el.className = 'hint ' + (pass ? 'pass' : 'fail');
+  el.textContent = pass ? '✓ ถึงเป้า' : '✕ ยังไม่ถึงเป้า (' + o.target + ')';
 }
 
 function openKpiForm(id){
   const k = id ? KPI.rows.find(row => row.id === id) : null;
-  if (id && !k) throw new Error('ไม่พบ KPI กรุณาโหลดใหม่');
+  if (id && !k) throw new Error('ไม่พบ KPI กรุณากดรีเฟรช');
   const admin = ME.role === 'admin';
-  if (!admin && !k) throw new Error('เฉพาะแอดมิน');
+  if (!admin && !k) throw new Error('เฉพาะผู้ดูแลระบบที่เพิ่ม KPI ได้');
   const row = k || {
     year:KPI.year || BOOT.kpi.current,code:'',name:'',target:'',
-    group:'',owner:'',formula:'',freqCode:'M',ytdMode:'last',
-    note:'',months:Array(12).fill(''),revision:''
+    group:'',owner:'',formula:'',freqCode:'M',ytdMode:'last',ownerIds:[],missingMonths:[],
+    note:'',months:Array(12).fill(''),rawMonths:Array(12).fill(''),revision:'',targetVal:null,targetOp:''
   };
-  FORM = {type:'kpi',id:id || '',revision:row.revision,original:row};
-  const disabled = admin ? '' : 'disabled';
-  modal(admin ? 'เพิ่ม / แก้ไข KPI' : 'บันทึกผล KPI',
-    '<form id="editForm"><div class="grid3">' +
-    field('ปีงบประมาณ','year',row.year,'text',disabled + ' required pattern="25[0-9]{2}"') +
-    field('รหัส K1, K2 ...','code',row.code,'text',disabled + ' required') +
-    field('เป้าหมาย เช่น >=80% หรือ ไม่น้อยกว่าร้อยละ 80','target',row.target,'text',disabled) + '</div>' +
-    field('ชื่อตัวชี้วัด','name',row.name,'text',disabled + ' required maxlength="300"') +
-    '<div class="grid2">' + field('กลุ่ม','group',row.group,'text',disabled) +
-    field('ผู้รับผิดชอบ','owner',row.owner,'text',disabled) + '</div>' +
-    '<div class="grid3">' +
-    selectField('ความถี่','freq',Object.entries(FREQUENCIES),row.freqCode, !admin) +
-    selectField('วิธีรวม YTD','ytdMode',[['last','เดือนล่าสุด'],['sum','ผลรวม'],['avg','ค่าเฉลี่ย']],row.ytdMode,!admin) +
-    field('สูตรคำนวณ / คำอธิบาย','formula',row.formula,'text',disabled) + '</div>' +
-    '<div id="frequencyHint" class="notice"></div><div class="month-grid">' +
-    MONTHS.map((month,i) => field(month,'m' + i,row.months[i],'number','step="any"')).join('') +
-    '</div><div class="field"><label>หมายเหตุ</label><textarea name="note" maxlength="1000">' +
-    escapeHtml(row.note) + '</textarea></div></form>',
-    button('ยกเลิก','closeModal') + button('บันทึก','saveForm','','primary')
+  const shown = row.rawMonths || row.months;
+  FORM = {type:'kpi',id:id || '',revision:row.revision,original:row,showAll:false};
+  const head = admin
+    ? '<div class="grid3">' +
+      field('ปีงบประมาณ','year',row.year,'text','required pattern="25[0-9]{2}"') +
+      field('รหัส (K1, K2 ...)','code',row.code,'text','required') +
+      field('เป้าหมาย เช่น >=80% หรือ ไม่น้อยกว่าร้อยละ 80','target',row.target,'text') + '</div>' +
+      field('ชื่อตัวชี้วัด','name',row.name,'text','required maxlength="300"') +
+      '<div class="field"><label>ผู้รับผิดชอบ — ระบบติ๊กให้ตามชื่อในช่องข้อความ แก้ได้ · คนที่ติ๊กจะเห็น KPI นี้ใน "ของฉัน" และได้รับอีเมลเตือนเมื่อค้างรายงาน</label><div class="pick">' +
+      ((BOOT.people || []).map(p => '<label><input type="checkbox" name="ownerPick" value="' + escapeHtml(p.id) +
+        '" style="width:auto" ' + ((row.ownerIds || []).includes(p.id) ? 'checked' : '') + '> ' +
+        escapeHtml(p.fullName) + '</label>').join('') || '<small>ยังไม่มีบุคลากร</small>') + '</div></div>' +
+      '<details class="more"><summary>รายละเอียดเพิ่มเติม (กลุ่ม ความถี่ วิธีคิดผลสะสม สูตร)</summary>' +
+      '<div class="grid2">' + field('กลุ่ม','group',row.group,'text') +
+      field('ผู้รับผิดชอบ (ข้อความในรายงาน)','owner',row.owner,'text') + '</div>' +
+      '<div class="grid3">' +
+      selectField('ความถี่การรายงาน','freq',Object.entries(FREQUENCIES),row.freqCode) +
+      selectField('วิธีคิดผลสะสมทั้งปี','ytdMode',[['last','ใช้เดือนล่าสุด'],['sum','รวมทุกเดือน'],['avg','ค่าเฉลี่ย']],row.ytdMode) +
+      field('สูตรคำนวณ / คำอธิบาย','formula',row.formula,'text') + '</div></details>'
+    : '<div class="notice"><b>' + escapeHtml(row.code + ' ' + row.name) + '</b><br>เป้าหมาย: ' +
+      escapeHtml(row.target || 'ยังไม่ตั้งเป้า') + ' · ' + escapeHtml(FREQUENCIES[row.freqCode] || '') +
+      (row.formula ? '<br><small>' + escapeHtml(row.formula) + '</small>' : '') + '</div>';
+  modal(admin ? (k ? 'แก้ไข KPI' : 'เพิ่ม KPI') : 'บันทึกผล KPI',
+    '<form id="editForm">' + head +
+    '<div class="tools" style="justify-content:space-between;margin:12px 0 6px"><b>ผลรายเดือน</b>' +
+      (admin ? '' : '<button type="button" id="monthToggle" data-act="toggleMonths">แสดงทุกเดือน</button>') + '</div>' +
+    '<p id="frequencyHint" style="margin:0 0 8px"><small></small></p><div class="month-grid">' +
+    MONTHS.map((m,i) => monthField(i,shown[i])).join('') + '</div>' +
+    textarea('หมายเหตุ (ถ้ามี)','note',row.note,1000) + '</form>',
+    button('ยกเลิก','closeModal') + button('บันทึก','saveForm','','primary') +
+      ' <kbd>Ctrl+S</kbd>'
   );
   applyFrequencyLock();
+  // เน้นเดือนที่ค้าง และวางเคอร์เซอร์ที่เดือนค้างแรก
+  const missing = (row.missingMonths || []).map(m => MONTHS.indexOf(m)).filter(i => i >= 0);
+  const form = $('editForm');
+  missing.forEach(i => form.elements['m' + i].closest('.field').classList.add('focus'));
+  const visible = MONTHS.map((m,i) => i).filter(i => {
+    const input = form.elements['m' + i];
+    return !input.disabled && !input.closest('.field').classList.contains('hide');
+  });
+  const first = missing.find(i => visible.includes(i));
+  const target = first != null ? first : visible.find(i => form.elements['m' + i].value === '');
+  if (target != null && !admin) setTimeout(() => form.elements['m' + target].focus(),50);
 }
 function applyFrequencyLock(){
   if (!FORM || FORM.type !== 'kpi') return;
-  const form = $('editForm'), frequency = form.elements.freq.value;
+  const form = $('editForm'), admin = ME.role === 'admin';
+  const frequency = form.elements.freq ? form.elements.freq.value : (FORM.original.freqCode || 'M');
   const allowed = FREQUENCY_MONTHS[frequency] || FREQUENCY_MONTHS.M;
+  const limit = monthLimit(form.elements.year ? form.elements.year.value : FORM.original.year);
+  let shownCount = 0;
   MONTHS.forEach((month,i) => {
     const input = form.elements['m' + i], locked = !allowed.includes(i);
     input.disabled = locked; input.classList.toggle('locked',locked);
-    input.previousElementSibling.textContent = month + (locked ? ' — ล็อก' : '');
+    input.previousElementSibling.textContent = month + (locked ? ' — ไม่ใช่รอบรายงาน' : '');
+    const visible = admin || FORM.showAll || (!locked && i <= limit);
+    input.closest('.field').classList.toggle('hide',!visible);
+    if (visible) shownCount++;
+    monthHint(i);
   });
-  $('frequencyHint').textContent = FREQUENCIES[frequency] + ': กรอกได้เฉพาะ ' +
+  $('frequencyHint').firstChild.textContent = FREQUENCIES[frequency] + ' — รายงานเดือน ' +
     allowed.map(i => MONTHS[i]).join(', ') +
-    ' — ค่าเดือนที่ล็อกไม่ถูกลบ และจะกลับมาเมื่อเปลี่ยนความถี่กลับ';
+    (admin || FORM.showAll ? ' · ช่องที่ล็อกเก็บค่าเดิมไว้แต่ไม่นำมาคิด' : ' · แสดงเฉพาะเดือนที่ถึงรอบแล้ว') +
+    (shownCount ? '' : ' · ยังไม่ถึงรอบรายงาน');
+  if ($('monthToggle')) $('monthToggle').textContent = FORM.showAll ? 'แสดงเฉพาะเดือนที่ต้องกรอก' : 'แสดงทุกเดือน';
 }
-function viewKpi(id){
+async function viewKpi(id){
   const k = KPI.rows.find(row => row.id === id);
   if (!k) throw new Error('ไม่พบ KPI');
   FORM = null;
+  CQI_CTX = {kpi:k,rows:[]};
   modal(k.code + ' ' + k.name,
-    '<p>' + escapeHtml(k.freq + ' | YTD ' + (k.ytd === '' ? '-' : k.ytd)) + ' ' + kpiStatus(k) + '</p>' +
+    '<p>' + escapeHtml(k.freq + ' · ผลสะสม ' + (k.ytd === '' ? '-' : k.ytd) + ' · เป้า ' + (k.target || '-')) + ' ' + kpiStatus(k) + '</p>' +
     '<div class="chart"><canvas id="detailChart"></canvas></div>' +
     table(['เดือน','ผลงาน','รอบรายงาน'],MONTHS.map((m,i) => [
       escapeHtml(m),escapeHtml(k.months[i] === '' ? '-' : k.months[i]),
       k.allowed.includes(i) ? 'ต้องรายงาน' : 'นอกความถี่'
-    ]))
+    ])) + '<div id="cqiBox" style="margin-top:16px">กำลังโหลดบันทึก CQI...</div>'
   );
   if (window.Chart){
+    chartTheme();
     const datasets = [{
       label:'ผลงาน',data:k.months.map(v => v === '' ? null : v),
-      borderColor:'#0284c7',spanGaps:true,tension:.2
+      borderColor:cssVar('--accent'),backgroundColor:cssVar('--accent'),spanGaps:true,tension:.2
     }];
     if (k.targetVal !== null) datasets.push({
       label:'เป้าหมาย',data:Array(12).fill(k.targetVal),
-      borderColor:'#dc2626',borderDash:[5,5],pointRadius:0
+      borderColor:cssVar('--err-solid'),borderDash:[5,5],pointRadius:0
     });
-    CHARTS.push(new Chart($('detailChart'),{
+    MODAL_CHARTS.push(new Chart($('detailChart'),{
       type:'line',data:{labels:MONTHS,datasets:datasets},
       options:{responsive:true,maintainAspectRatio:false}
     }));
   }
+  const res = await api('listCqi',TOKEN,id);
+  if (!$('cqiBox') || !CQI_CTX || CQI_CTX.kpi.id !== id) return;
+  CQI_CTX.rows = res.rows || [];
+  $('cqiBox').innerHTML = '<h4>บันทึก CQI / แผนพัฒนา</h4>' +
+    (res.ready === false ? '<div class="notice">ยังไม่มีชีต CQI — ให้เจ้าของสคริปต์รัน setupAll</div>' :
+      table(['เดือน','สาเหตุ','แผนแก้ไข','ผู้รับผิดชอบ','กำหนดเสร็จ','สถานะ','หลักฐาน',''],
+        CQI_CTX.rows.map(c => [
+          escapeHtml(c.month || '-'),escapeHtml(c.cause),escapeHtml(c.action),
+          escapeHtml(c.responsible || '-'),escapeHtml(dateText(c.dueDate)),
+          badge(c.status,c.status === 'เสร็จสิ้น' ? 'green' : 'amber'),
+          link(c.evidenceUrl,'เปิด') || '-',
+          c.canEdit ? button('แก้ไข','editCqi',c.id) + button('ลบ','deleteCqi',c.id,'danger') : ''
+        ])) + '<div class="tools" style="margin-top:8px">' + button('เพิ่มบันทึก CQI','editCqi','','primary') + '</div>');
+}
+
+function openCqiForm(id){
+  const ctx = CQI_CTX;
+  if (!ctx) throw new Error('กรุณาเปิด KPI ก่อน');
+  const c = id ? ctx.rows.find(r => r.id === id) : null;
+  if (id && !c) throw new Error('ไม่พบบันทึก CQI');
+  const row = c || {month:'',cause:'',action:'',responsible:'',dueDate:'',status:'เปิด',evidenceUrl:'',revision:''};
+  FORM = {type:'cqi',id:id || '',kpiId:ctx.kpi.id,revision:row.revision};
+  modal('CQI: ' + ctx.kpi.code + ' ' + ctx.kpi.name,
+    '<form id="editForm"><div class="grid3">' +
+    selectField('เดือนที่พบปัญหา','month',[['','ไม่ระบุ']].concat(MONTHS.map(m => [m,m])),row.month) +
+    field('กำหนดเสร็จ','dueDate',row.dueDate,'date') +
+    selectField('สถานะ','status',BOOT.cqiStatuses || ['เปิด','กำลังดำเนินการ','เสร็จสิ้น'],row.status) + '</div>' +
+    textarea('สาเหตุ / ปัญหาที่พบ','cause',row.cause,1000) +
+    textarea('แผนแก้ไข / กิจกรรมพัฒนา','action',row.action,1000) +
+    '<div class="grid2">' + field('ผู้รับผิดชอบ','responsible',row.responsible,'text','maxlength="200"') +
+    field('ลิงก์หลักฐาน (https)','evidenceUrl',row.evidenceUrl,'url') + '</div></form>',
+    button('ย้อนกลับ','backToKpi') + button('บันทึก','saveForm','','primary')
+  );
+}
+async function reloadKpiAndView(kpiId){
+  setPageData('kpi',await api('listKPI',TOKEN,KPI.year));
+  if (PAGE === 'kpi') renderKpi();
+  await viewKpi(kpiId);
 }
 
 /* ================= PERSONNEL / PROFILE ================= */
@@ -670,7 +1204,7 @@ function viewKpi(id){
 function renderPeople(){
   $('content').innerHTML = '<div class="tools">' +
     (ME.role === 'admin' ? button('เพิ่มบุคลากร','editPerson','','primary') : '') +
-    button('Export CSV','exportPeople') + '</div>' +
+    button('ดาวน์โหลด CSV','exportPeople') + '</div>' +
     table(['รูป','ชื่อ','ตำแหน่ง','PTCEU','หมดอายุ','สถานะ','จัดการ'],
       PEOPLE.map(p => [
         avatar(p),escapeHtml(p.fullName),escapeHtml(p.position),
@@ -691,7 +1225,12 @@ function renderProfile(){
     '<br>อีเมล: ' + escapeHtml(ME.email || '-') +
     '<br>เบอร์โทร: ' + escapeHtml(ME.phone || '-') + '</p>' +
     (ME.personnelId !== 'PT-ADMIN' ? button('แก้ไขข้อมูลตัวเอง','myProfile','','primary') : '') +
-    button('เปลี่ยนรหัสผ่าน','changePassword') + '</div>';
+    button('เปลี่ยนรหัสผ่าน','changePassword') +
+    button('การแสดงผล (ธีม / โหมดมืด)','openTheme') + button('ประกาศความเป็นส่วนตัว','showPrivacy') +
+    (ME.personnelId && ME.personnelId !== 'PT-ADMIN'
+      ? '<p style="margin-top:10px"><small>' + (needsPrivacy()
+        ? 'ยังไม่ได้รับทราบประกาศฉบับล่าสุด ' + button('อ่านและรับทราบ','askPrivacy')
+        : 'รับทราบประกาศความเป็นส่วนตัวฉบับล่าสุดแล้ว') + '</small></p>' : '') + '</div>';
 }
 
 function openPersonForm(id){
@@ -713,7 +1252,7 @@ function openPersonForm(id){
     selectField('สถานะ','status',STATUSES,row.status,!admin) + '</div>' +
     '<div id="licenseFields"><div class="grid3">' +
     field('เลข ก.','licenseNo',row.licenseNo,'text',!admin && !BOOT.selfEditLicense ? 'disabled' : '') +
-    field('PTCEU','licenseScore',row.licenseScore,'number',
+    field('คะแนน PTCEU','licenseScore',row.licenseScore,'number',
       'step="any" min="0" max="10000" ' + (!admin && !BOOT.selfEditScore ? 'disabled' : '')) +
     field('วันหมดอายุ','licenseExpire',row.licenseExpire,'date',
       !admin && !BOOT.selfEditLicense ? 'disabled' : '') + '</div></div>' +
@@ -738,7 +1277,7 @@ async function uploadPhoto(){
   const input = $('photoInput'), file = input && input.files[0];
   if (!file || !FORM || FORM.type !== 'person') return;
   if (file.size > 15 * 1024 * 1024) throw new Error('ไฟล์ต้นฉบับใหญ่เกิน 15 MB');
-  if (!confirm('รูปนี้จะเป็นไฟล์ที่ผู้มีลิงก์ดูได้ และบันทึกทันที ยืนยันอัปโหลดหรือไม่?')){
+  if (!(await ask('รูปนี้จะเปิดให้ผู้มีลิงก์ดูได้ และบันทึกทันที',{ok:'อัปโหลดรูป'}))){
     input.value = ''; return;
   }
   const formReference = FORM;
@@ -765,13 +1304,15 @@ async function uploadPhoto(){
   const personId = FORM.id;
   const result = await api('uploadPhoto',TOKEN,personId,data,true);
   if (resultMessage(result)){
-    // อัปเดตรูปและ revision ในรายการทันที
     const person = PEOPLE.find(p => p.id === personId);
     if (person){ person.photoUrl = result.url; person.revision = result.revision; }
+    if (ME && ME.personnelId === personId) ME.photoUrl = result.url;
     if (FORM === formReference){
       FORM.revision = result.revision;
       input.value = '';
     }
+    if (PAGE === 'person') renderPeople();
+    if (PAGE === 'profile') renderProfile();
   }
 }
 
@@ -813,7 +1354,8 @@ function renderUsers(){
     ['ชื่อผู้ใช้','ชื่อ-สกุล','สิทธิ์','สถานะ','จัดการ'],
     USERS.map(u => [
       escapeHtml(u.username),escapeHtml(u.fullName),escapeHtml(u.role),
-      badge(u.active ? 'ใช้งาน' : u.pending ? 'รออนุมัติ' : 'ปิดบัญชี',u.active ? 'green' : 'amber'),
+      badge(u.active ? 'ใช้งาน' : u.pending ? 'รออนุมัติ' : 'ปิดบัญชี',u.active ? 'green' : 'amber') +
+        (u.mustChange ? ' ' + badge('รอเปลี่ยนรหัส','amber') : ''),
       u.isMe ? 'บัญชีของคุณ' :
         button(u.active ? 'ปิดบัญชี' : 'อนุมัติ/เปิด','userActive',u.userId) +
         button(u.role === 'admin' ? 'ลดสิทธิ์' : 'ตั้งแอดมิน','userRole',u.userId) +
@@ -830,15 +1372,18 @@ function openResetPassword(id){
   modal('รีเซ็ตรหัสผ่าน: ' + user.username,
     '<form id="editForm">' +
     field('รหัสผ่านใหม่ — เว้นว่างเพื่อสุ่ม','password','','password','maxlength="256" autocomplete="new-password"') +
-    '<div class="notice">เมื่อรีเซ็ตแล้ว เซสชันของผู้ใช้จะถูกยกเลิก รหัสเดิมจะใช้ไม่ได้</div></form>',
+    '<div class="notice">เมื่อรีเซ็ตแล้ว เซสชันของผู้ใช้จะถูกยกเลิก รหัสเดิมจะใช้ไม่ได้ ' +
+    'และผู้ใช้ต้องเปลี่ยนรหัสเองหลังเข้าสู่ระบบ</div></form>',
     button('ยกเลิก','closeModal') + button('รีเซ็ต','saveForm','','primary')
   );
 }
 
-function openChangePassword(){
+function openChangePassword(forced=false){
   FORM = {type:'password'};
-  modal('เปลี่ยนรหัสผ่านของฉัน',
+  modal(forced === true ? 'ต้องเปลี่ยนรหัสผ่านก่อนใช้งาน' : 'เปลี่ยนรหัสผ่านของฉัน',
     '<form id="editForm">' +
+    (forced === true ? '<div class="notice">บัญชีนี้ใช้รหัสชั่วคราว กรุณาตั้งรหัสใหม่ ' +
+      'ระหว่างนี้ดูข้อมูลได้ แต่บันทึกหรือแก้ไขไม่ได้</div>' : '') +
     field('รหัสผ่านเดิม','oldPassword','','password','required autocomplete="current-password"') +
     field('รหัสผ่านใหม่อย่างน้อย 8 ตัว','newPassword','','password','required minlength="8" maxlength="256" autocomplete="new-password"') +
     field('ยืนยันรหัสผ่านใหม่','confirmPassword','','password','required autocomplete="new-password"') +
@@ -849,61 +1394,155 @@ function openChangePassword(){
 
 /* ================= SETTINGS ================= */
 
+const SETTINGS_TABS = [['notify','การแจ้งเตือน'],['email','อีเมล'],['privacy','ความเป็นส่วนตัว'],['system','ระบบ']];
+const JOB_NAMES = {dailyJob:'แจ้งเตือนรายวัน',weeklyBackup:'สำรองข้อมูลรายสัปดาห์',
+  monthlyReport:'รายงานประจำเดือน',cleanupLogs:'จัดเก็บประวัติการใช้งานเก่า',kpiReminder:'เตือน KPI ค้าง'};
+
+function checkbox(name,checked,label){
+  return '<label class="check"><input type="checkbox" name="' + name + '" style="width:auto" ' +
+    (checked ? 'checked' : '') + '> <span>' + escapeHtml(label) + '</span></label>';
+}
+function settingsTab(){
+  const saved = storedGet('pt_settings_tab');
+  return SETTINGS_TABS.some(t => t[0] === saved) ? saved : 'notify';
+}
+function showSettingsTab(id){
+  storedSet('pt_settings_tab',id);
+  document.querySelectorAll('#settingsTabs button').forEach(b => b.classList.toggle('active',b.dataset.id === id));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('hide',p.dataset.tab !== id));
+}
+
+function emailSchedule(n){
+  const days = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+  const weekday = days[n.rosterWeekday == null ? 1 : n.rosterWeekday];
+  const roster = {off:'ปิด',weekly:'ทุกสัปดาห์ วัน' + weekday,biweekly:'ทุก 2 สัปดาห์ วัน' + weekday,
+    monthly:'ทุกเดือน วันที่ ' + (n.rosterMonthday || 1),
+    quarterly:'ทุก 3 เดือน วันที่ ' + (n.rosterMonthday || 1) + ' ของ ม.ค. เม.ย. ก.ค. ต.ค.'}[n.rosterFreq || 'monthly'];
+  const rows = [
+    ['แจ้งเตือนใบประกอบวิชาชีพ: …','เจ้าของใบอนุญาต',
+      n.alertEnabled === false ? 'ปิด' : 'เมื่อเหลือ ' + (n.alertDays || []).join(', ') + ' วัน (คนละครั้งต่อขั้น)'],
+    ['สรุปสถานะใบประกอบ/คะแนน PTCEU','ผู้รับรายงาน',
+      roster + (n.rosterNext ? ' (ครั้งถัดไป ' + dateText(n.rosterNext) + ')' : '')],
+    ['รายงานหน่วยกายภาพบำบัด (แนบ PDF)','ผู้รับรายงาน',n.reportEnabled === false ? 'ปิด' : 'วันที่ 1 ทุกเดือน'],
+    ['แจ้งเตือน KPI ค้างรายงาน / สรุป KPI ค้าง','ผู้รับผิดชอบ KPI + ผู้รับรายงาน',
+      n.kpiRemindEnabled === false ? 'ปิด' : 'วันที่ ' + (n.kpiRemindDay || 5) + ' ทุกเดือน (เฉพาะเมื่อมีค้าง)'],
+    ['งานอัตโนมัติล้มเหลว: …','ผู้รับรายงาน',
+      n.failNotify === false ? 'ปิด' : 'เมื่อผิดพลาด (เรื่องเดิมไม่เกิน 30 วันครั้ง)']
+  ];
+  return table(['หัวเรื่องอีเมล','ผู้รับ','ความถี่ตอนนี้'],rows.map(r => r.map(x => escapeHtml(x)))) +
+    '<p><small>อีเมลชื่อ "Summary of failures for Google Apps Script" มาจาก Google เอง ' +
+    'ปรับได้ที่ Apps Script → Triggers → ✏️ → Failure notification settings</small></p>';
+}
+
+function notifyPanel(n){
+  const days = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+  return '<div class="panel"><h3>อีเมลที่ระบบส่ง</h3>' + emailSchedule(n) + '</div>' +
+    '<div class="grid2"><div class="panel"><h3>ใบประกอบวิชาชีพ</h3>' +
+    checkbox('alertEnabled',n.alertEnabled !== false,'ส่งอีเมลเตือนเจ้าของใบอนุญาตก่อนหมดอายุ') +
+    field('เตือนเมื่อเหลือกี่วัน (คั่นด้วยจุลภาค เช่น 90,30,0)','alertDays',(n.alertDays || [90,30,0]).join(','),'text','required') +
+    selectField('ส่งสรุปสถานะทุกคนให้ผู้รับรายงาน','rosterFreq',
+      [['off','ปิด ไม่ส่งอัตโนมัติ'],['weekly','ทุกสัปดาห์'],['biweekly','ทุก 2 สัปดาห์'],['monthly','ทุกเดือน'],
+       ['quarterly','ทุก 3 เดือน (ม.ค. เม.ย. ก.ค. ต.ค.)']],n.rosterFreq || 'monthly') +
+    '<div id="rosterWeekdayBox">' + selectField('ส่งวันไหน','rosterWeekday',
+      days.map((d,i) => [i,'วัน' + d]),n.rosterWeekday == null ? 1 : n.rosterWeekday) +
+    '</div><div id="rosterMonthdayBox">' + selectField('ส่งวันที่เท่าไรของเดือน','rosterMonthday',
+      Array.from({length:28},(_,i) => [i + 1,'วันที่ ' + (i + 1)]),n.rosterMonthday || 1) +
+    '</div><p id="rosterNext"><small>' + escapeHtml(n.rosterNext ? 'ส่งครั้งถัดไป ' + dateText(n.rosterNext) : 'ไม่ส่งอัตโนมัติ') +
+    '</small></p>' + button('ส่งสรุปตอนนี้','sendRoster') + '</div>' +
+    '<div class="panel"><h3>KPI และรายงาน</h3>' +
+    checkbox('kpiRemindEnabled',n.kpiRemindEnabled !== false,'ส่งอีเมลเตือนผู้รับผิดชอบเมื่อ KPI ค้างรายงาน') +
+    selectField('ส่งเตือน KPI ค้างทุกวันที่','kpiRemindDay',
+      Array.from({length:28},(_,i) => [i + 1,'วันที่ ' + (i + 1)]),n.kpiRemindDay || 5) +
+    '<p><small>กำหนดผู้รับผิดชอบได้ในฟอร์ม KPI และบุคลากรต้องมีอีเมลในทะเบียน</small></p>' +
+    button('ส่งเตือน KPI ค้างตอนนี้','sendKpiReminder') + '<hr>' +
+    checkbox('reportEnabled',n.reportEnabled !== false,'ส่งรายงาน PDF ให้ผู้รับรายงานทุกวันที่ 1') +
+    button('พรีวิวรายงาน','previewReport') + button('ส่งรายงานตอนนี้','sendReport') + '<hr>' +
+    checkbox('failNotify',n.failNotify !== false,'ส่งอีเมลเมื่องานอัตโนมัติล้มเหลว (เรื่องเดิมไม่เกิน 30 วันครั้ง)') +
+    '</div></div>' +
+    '<p><small>ระบบตรวจทุกวันประมาณ 08:00 น. ปุ่ม "ตอนนี้" ใช้ได้แม้ปิดการส่งอัตโนมัติ</small></p>';
+}
+
+// แสดงเฉพาะช่องที่เกี่ยวกับรอบส่งที่เลือก
+function toggleRosterFields(changed=false){
+  const form = $('settingsForm');
+  if (!form) return;
+  const freq = form.elements.rosterFreq.value;
+  $('rosterWeekdayBox').classList.toggle('hide',!['weekly','biweekly'].includes(freq));
+  $('rosterMonthdayBox').classList.toggle('hide',!['monthly','quarterly'].includes(freq));
+  if (changed) $('rosterNext').innerHTML = '<small>กดบันทึกการตั้งค่า แล้วระบบจะแสดงวันส่งครั้งถัดไป</small>';
+}
+
 function renderSettings(){
-  const s = SETTINGS;
-  FORM = {type:'settings'};
+  const s = SETTINGS, tab = settingsTab();
   const senderDescription = {
-    owner:'ส่งจากบัญชีผู้รันสคริปต์',
-    alias:'ส่งจาก Gmail Alias ที่ได้รับอนุญาต',
-    replyTo:'เปลี่ยนเฉพาะที่อยู่ตอบกลับ ไม่เปลี่ยนผู้ส่งจริง',
-    blocked:'อีเมลนี้ยังส่งในนามจริงไม่ได้ — เพิ่มเป็น Alias ใน Gmail หรือเลือก Reply-To'
+    owner:'ผู้รับจะเห็นอีเมลผู้ส่งเป็น ' + s.ownerEmail,
+    alias:'ผู้รับจะเห็นอีเมลผู้ส่งเป็น ' + s.alias,
+    replyTo:'ผู้รับเห็นอีเมลผู้ส่งเป็น ' + s.ownerEmail + ' แต่เมื่อกดตอบกลับจะไปที่ ' + s.senderFrom,
+    blocked:'อีเมลผู้ส่งที่ตั้งไว้ยังใช้ไม่ได้ — เปิด "ขั้นสูง" ด้านล่างแล้วเลือกให้ตอบกลับไปที่อีเมลนั้น หรือล้างช่องอีเมลผู้ส่ง'
   }[s.senderMode] || '';
-  $('content').innerHTML = '<form id="settingsForm"><div class="grid2">' +
-    '<div class="panel"><h3>อีเมลผู้ส่งทางการ</h3>' +
-    field('ชื่อผู้ส่ง','senderName',s.senderName) +
-    field('อีเมลผู้ส่ง — ว่างใช้บัญชีผู้รันสคริปต์','senderFrom',s.senderFrom,'email') +
-    selectField('นโยบายผู้ส่ง','senderPolicy',[
-      ['auto','ผู้ส่งจริง: บัญชีหลักหรือ Alias ที่ยืนยันแล้ว'],
-      ['replyTo','ยอมใช้ Reply-To เมื่อไม่ใช่ Alias']
-    ],s.senderPolicy) +
-    '<div class="notice">' + escapeHtml(senderDescription) + '</div>' +
-    '<small>บัญชีผู้รัน: ' + escapeHtml(s.ownerEmail) +
-    '<br>Alias: ' + escapeHtml((s.aliases || []).join(', ') || 'ไม่มี') +
-    (s.aliasError ? '<br>อ่าน Alias ไม่ได้: ' + escapeHtml(s.aliasError) : '') + '</small>' +
-    field('อีเมลรับทดสอบ','testTo','','email') + button('ส่งอีเมลทดสอบ','testEmail') +
-    '<p><small>กด "บันทึกการตั้งค่า" ก่อนส่งทดสอบ</small></p></div>' +
-
-    '<div class="panel"><h3>ผู้รับและคะแนน</h3>' +
-    field('อีเมลผู้รับรายงาน — คั่นด้วยจุลภาค','reportEmails',s.reportEmails) +
-    field('เป้าคะแนน PTCEU','ptceuTarget',s.ptceuTarget,'number','min="1" max="1000" required') +
-    field('ลิงก์หน้าเว็บภายนอก ถ้ามี','frontendUrl',s.frontendUrl,'url') +
-    '<label><input type="checkbox" name="hideLicense" style="width:auto" ' +
-      (s.hideLicense ? 'checked' : '') + '> ซ่อนเลข ก. ในข้อความที่แชร์</label>' +
-    '<label><input type="checkbox" name="kpiWriteback" style="width:auto" ' +
-      (s.kpiWriteback ? 'checked' : '') + '> ส่งผล KPI กลับ Drive อัตโนมัติ</label>' +
-    '<p><small>โควตาผู้รับอีเมลคงเหลือ: ' + escapeHtml(s.mailQuota == null ? 'ไม่ทราบ' : s.mailQuota) +
-    '</small></p>' + button('ส่งรายงาน PDF','sendReport') +
-    button('ส่งสรุปใบประกอบ','sendRoster') + '</div>' +
-
-    '<div class="panel"><h3>AI / LINE</h3>' +
-    field('Gemini API Key — ว่างไม่เปลี่ยน','geminiKey','','password','autocomplete="off"') +
-    '<small>' + (s.geminiKey ? 'ตั้งค่า Gemini แล้ว' : 'ยังไม่ตั้งค่า Gemini') + '</small>' +
-    button('วิเคราะห์ KPI','ai') +
-    field('LINE Token — ว่างไม่เปลี่ยน','lineToken','','password','autocomplete="off"') +
-    field('LINE Group ID','lineGroupId',s.lineGroupId) +
-    '<p>' + escapeHtml(s.lineEnabled ? 'LINE เปิดใช้งาน' : 'LINE ยังปิดอยู่') + '</p>' +
-    button('ทดสอบ LINE','testLine') + button('ส่งสรุป LINE','sendLine') +
-    '<p><small>ชุดนี้ไม่รับ LINE Webhook อัตโนมัติ ต้องระบุ Group ID เอง</small></p></div>' +
-
-    '<div class="panel"><h3>งานอัตโนมัติ</h3>' +
-    '<p>ทริกเกอร์: ' + escapeHtml((s.triggers || []).join(', ') || 'ยังไม่มี') + '</p>' +
-    (s.jobs || []).map(j => '<p>' + escapeHtml(j.name) + ' ' +
-      badge(j.ok === null ? 'ยังไม่เคยรัน' : j.ok ? 'สำเร็จ' : 'ล้มเหลว',j.ok === false ? 'red' : '') +
-      '<br><small>' + escapeHtml(j.at + ' ' + j.msg) + '</small></p>').join('') +
-    button('ตรวจ/ติดตั้งทริกเกอร์','installTriggers') +
-    button('สำรองฐานข้อมูล','backup') +
-    '<p><small>สำรองเฉพาะ Google Sheets ไม่รวมรูปและโค้ด</small></p></div>' +
-    '</div><button class="primary" type="submit">บันทึกการตั้งค่า</button></form>';
+  const recipients = String(s.reportEmails || '').split(/[,;\s]+/).filter(Boolean).length;
+  const triggerCount = ['dailyJob','weeklyBackup','monthlyReport','cleanupLogs']
+    .filter(n => (s.triggers || []).includes(n)).length;
+  const pane = (id,html) => '<div class="tab-pane' + (id === tab ? '' : ' hide') + '" data-tab="' + id + '">' + html + '</div>';
+  $('content').innerHTML =
+    '<div class="tabs" id="settingsTabs">' + SETTINGS_TABS.map(t =>
+      '<button type="button" data-act="settingsTab" data-id="' + t[0] + '" class="' + (t[0] === tab ? 'active' : '') + '">' +
+      escapeHtml(t[1]) + '</button>').join('') + '</div>' +
+    '<form id="settingsForm">' +
+    pane('notify',notifyPanel(s.notify || {})) +
+    pane('email','<div class="grid2">' +
+      '<div class="panel"><h3>ผู้รับรายงาน</h3>' +
+      field('อีเมลผู้รับรายงาน (คั่นด้วยจุลภาค)','reportEmails',s.reportEmails) +
+      '<p><small>ตอนนี้ ' + recipients + ' อีเมล · ส่งได้อีก ' +
+        escapeHtml(s.mailQuota == null ? 'ไม่ทราบ' : s.mailQuota) + ' ผู้รับในวันนี้</small></p>' +
+      field('ลิงก์หน้าเว็บที่แนบท้ายอีเมล','frontendUrl',s.frontendUrl,'url') +
+      checkbox('hideLicense',s.hideLicense,'ซ่อนเลข ก. ในอีเมลสรุปและข้อความที่แชร์') + '</div>' +
+      '<div class="panel"><h3>ผู้ส่ง</h3>' +
+      field('ชื่อผู้ส่งที่ผู้รับเห็น','senderName',s.senderName) +
+      '<div class="notice">' + escapeHtml(senderDescription) + '</div>' +
+      field('ส่งอีเมลทดสอบไปที่','testTo','','email') + button('ส่งอีเมลทดสอบ','testEmail') +
+      '<p><small>กดบันทึกการตั้งค่าก่อนส่งทดสอบ</small></p>' +
+      '<details class="more"' + (s.senderMode === 'blocked' ? ' open' : '') + '><summary>ขั้นสูง: เปลี่ยนอีเมลผู้ส่ง / อีเมลสำหรับตอบกลับ</summary>' +
+      field('อีเมลผู้ส่ง (ว่าง = บัญชีที่รันระบบ)','senderFrom',s.senderFrom,'email','list="aliasList"') +
+      '<datalist id="aliasList">' + (s.aliases || []).map(a => '<option value="' + escapeHtml(a) + '">').join('') + '</datalist>' +
+      selectField('ถ้าอีเมลนี้ไม่ใช่ Gmail Alias','senderPolicy',[
+        ['auto','ไม่ส่ง (ต้องเป็นบัญชีหลักหรือ Alias ที่ยืนยันแล้ว)'],
+        ['replyTo','ส่งจากบัญชีหลัก แต่ให้ตอบกลับไปที่อีเมลนี้']
+      ],s.senderPolicy) +
+      checkbox('gmailAliasEnabled',s.gmailAliasEnabled,'ใช้ Gmail Alias (ต้องใช้ appsscript.json ฉบับที่มีสิทธิ์ Gmail)') +
+      '<small>บัญชีที่รันระบบ: ' + escapeHtml(s.ownerEmail) +
+      '<br>Alias ที่ใช้ได้: ' + escapeHtml((s.aliases || []).join(', ') || 'ไม่มี') +
+      (s.aliasError ? '<br>อ่าน Alias ไม่ได้: ' + escapeHtml(s.aliasError) : '') + '</small></details></div></div>') +
+    pane('privacy','<div class="panel"><h3>ประกาศความเป็นส่วนตัว (PDPA)</h3>' +
+      '<small>ฉบับ ' + escapeHtml(s.privacyVersion) + ' — ถ้าแก้ข้อความแล้วบันทึก ทุกคนจะต้องกดรับทราบใหม่ ' +
+      'ควรให้เจ้าหน้าที่คุ้มครองข้อมูล (DPO) ของโรงพยาบาลตรวจก่อน</small>' +
+      '<textarea name="privacyText" rows="14" maxlength="2500" style="margin-top:6px">' + escapeHtml(s.privacyText) + '</textarea></div>') +
+    pane('system','<div class="grid2">' +
+      '<div class="panel"><h3>คะแนนและ KPI</h3>' +
+      field('เป้าคะแนน PTCEU','ptceuTarget',s.ptceuTarget,'number','min="1" max="1000" required') +
+      checkbox('kpiWriteback',s.kpiWriteback,'บันทึกผล KPI ลงไฟล์ต้นฉบับใน Drive ทุกครั้งที่กดบันทึก') + '</div>' +
+      '<div class="panel"><h3>การทำงานอัตโนมัติ</h3>' +
+      '<p>' + (triggerCount === 4 ? badge('✓ เปิดครบแล้ว','green') : badge('เปิดอยู่ ' + triggerCount + '/4','amber')) + '</p>' +
+      (s.jobs || []).map(j => '<p style="margin:4px 0">' + escapeHtml(JOB_NAMES[j.name] || j.name) + ' ' +
+        badge(j.ok === null ? 'ยังไม่เคยทำงาน' : j.ok ? '✓ สำเร็จ' : '✕ ล้มเหลว',j.ok === false ? 'red' : j.ok ? 'green' : '') +
+        (j.at ? '<br><small>' + escapeHtml(j.at + ' — ' + j.msg) + '</small>' : '') + '</p>').join('') +
+      button('เปิดการทำงานอัตโนมัติ','installTriggers') + button('สำรองข้อมูลตอนนี้','backup') +
+      '<p><small>สำรองฐานข้อมูล ไฟล์ KPI ต้นฉบับ และรูป ทุกวันอาทิตย์ (ไม่รวมโค้ด)</small></p></div>' +
+      '<div class="panel"><h3>AI วิเคราะห์ KPI</h3>' +
+      '<p>' + (s.geminiKey ? badge('✓ ตั้งค่าแล้ว','green') : badge('ยังไม่ตั้งค่า','amber')) + '</p>' +
+      button('ให้ AI วิเคราะห์ KPI ตอนนี้','ai') +
+      '<details class="more"><summary>ขั้นสูง</summary>' +
+      field('Gemini API Key (ว่าง = ไม่เปลี่ยน)','geminiKey','','password','autocomplete="off"') +
+      field('โมเดล Gemini (ว่าง = ค่าเริ่มต้น)','geminiModel',s.geminiModel || '','text','maxlength="60" placeholder="gemini-3.5-flash"') +
+      '</details></div>' +
+      (s.lineEnabled ? '<div class="panel"><h3>LINE</h3>' +
+        field('LINE Token (ว่าง = ไม่เปลี่ยน)','lineToken','','password','autocomplete="off"') +
+        field('LINE Group ID','lineGroupId',s.lineGroupId) +
+        button('ทดสอบ LINE','testLine') + button('ส่งสรุปเข้า LINE','sendLine') + '</div>' : '') +
+      '</div>') +
+    '<div class="sticky-save"><button class="primary" type="submit">บันทึกการตั้งค่า</button>' +
+    '<small>บันทึกทุกแท็บพร้อมกัน <kbd>Ctrl+S</kbd></small></div></form>';
+  toggleRosterFields();
 }
 
 /* ================= MODULES / LOGS ================= */
@@ -911,7 +1550,7 @@ function renderSettings(){
 function renderModules(){
   $('content').innerHTML = '<div class="tools">' + button('เพิ่มโมดูล','editModule','','primary') + '</div>' +
     table(['ลำดับ','ไอคอน','ชื่อ','ลิงก์','สถานะ','จัดการ'],MODULES.map((m,i) => [
-      String(i + 1),escapeHtml(m.icon),escapeHtml(m.name),escapeHtml(m.url),
+      String(i + 1),iconHtml(m.icon),escapeHtml(m.name),escapeHtml(m.url),
       badge(m.active ? 'เปิด' : 'ปิด'),
       button('ขึ้น','moduleUp',m.id) + button('ลง','moduleDown',m.id) +
       button('แก้ไข','editModule',m.id) + button('ลบ','deleteModule',m.id,'danger')
@@ -926,7 +1565,13 @@ function openModuleForm(id){
     field('ชื่อ','name',row.name,'text','required maxlength="60"') +
     field('คำอธิบาย','subtitle',row.subtitle,'text','maxlength="120"') +
     field('ลิงก์ #kpi, #person หรือ HTTPS','url',row.url,'text','required') +
-    '<div class="grid3">' + field('ไอคอน','icon',row.icon) +
+    '<div class="field"><label>ไอคอน — กดเลือก พิมพ์อีโมจิ หรือวางลิงก์รูป (https / Google Drive)</label>' +
+    '<div style="display:flex;gap:8px;align-items:center"><span id="iconPreview" style="font-size:24px">' +
+    iconHtml(row.icon) + '</span><input name="icon" value="' + escapeHtml(row.icon) + '" maxlength="2000"></div>' +
+    '<div style="margin-top:6px">' + ICONS.map(ic =>
+      '<button type="button" data-act="pickIcon" data-id="' + escapeHtml(ic) +
+      '" style="font-size:20px;padding:4px 8px;margin:2px">' + ic + '</button>').join('') +
+    '</div></div><div class="grid3">' +
     field('สี','color',row.color,'color') +
     field('ลำดับ','order',m ? MODULES.indexOf(m) + 1 : MODULES.length + 1,'number','min="1" required') +
     '</div><label><input name="active" type="checkbox" style="width:auto" ' +
@@ -955,6 +1600,10 @@ async function saveForm(){
       const input = form.elements['m' + i];
       return input.disabled ? null : input.value;
     });
+    delete d.ownerPick;
+    if (ME.role === 'admin'){
+      d.ownerIds = Array.from(form.querySelectorAll('input[name=ownerPick]:checked')).map(i => i.value);
+    }
     result = await api('saveKPI',TOKEN,Object.assign({},original,d,{
       id:model.id,revision:model.revision,months:months
     }));
@@ -964,8 +1613,17 @@ async function saveForm(){
   } else if (model.type === 'module'){
     d.id = model.id; d.active = form.elements.active.checked;
     result = await api('saveModule',TOKEN,d);
+  } else if (model.type === 'cqi'){
+    d.id = model.id; d.kpiId = model.kpiId; d.revision = model.revision;
+    result = await api('saveCqi',TOKEN,d);
+    if (!result.ok){ resultMessage(result); return; }
+    DIRTY = false;
+    await reloadKpiAndView(model.kpiId);
+    resultMessage(result);
+    return;
   } else if (model.type === 'password'){
     if (d.newPassword !== d.confirmPassword) throw new Error('ยืนยันรหัสผ่านไม่ตรงกัน');
+    if (d.newPassword === d.oldPassword) throw new Error('รหัสผ่านใหม่ต้องไม่ซ้ำรหัสเดิม');
     result = await api('changePassword',TOKEN,d.oldPassword,d.newPassword);
   } else if (model.type === 'reset'){
     if (d.password && d.password.length < 8) throw new Error('รหัสใหม่อย่างน้อย 8 ตัว');
@@ -976,7 +1634,7 @@ async function saveForm(){
     await navigate('users');
     if (result.tempPassword){
       modal('รหัสชั่วคราวของ ' + result.username,
-        '<div class="notice">ส่งให้ผู้ใช้อย่างปลอดภัย และให้เปลี่ยนรหัสหลังเข้าสู่ระบบ</div>' +
+        '<div class="notice">ส่งให้ผู้ใช้อย่างปลอดภัย ระบบจะบังคับให้เปลี่ยนรหัสหลังเข้าสู่ระบบ</div>' +
         '<input id="tempPassword" readonly value="' + escapeHtml(result.tempPassword) + '">',
         button('คัดลอกรหัส','copyPassword') + button('ปิด','closeModal')
       );
@@ -986,10 +1644,7 @@ async function saveForm(){
 
   if (!result || !result.ok){ resultMessage(result); return; }
   closeModal(true);
-  if (model.type === 'kpi'){
-    KPI = await api('listKPI',TOKEN,d.year || model.original.year);
-  }
-  await refreshBoot();
+  await refreshBoot(model.type === 'kpi' ? d.year || model.original.year : '');
   await navigate(PAGE);
   resultMessage(result);
 }
@@ -1000,6 +1655,11 @@ async function saveSettings(){
   const d = Object.fromEntries(new FormData(form).entries());
   d.hideLicense = form.elements.hideLicense.checked;
   d.kpiWriteback = form.elements.kpiWriteback.checked;
+  d.alertEnabled = form.elements.alertEnabled.checked;
+  d.reportEnabled = form.elements.reportEnabled.checked;
+  d.kpiRemindEnabled = form.elements.kpiRemindEnabled.checked;
+  d.failNotify = form.elements.failNotify.checked;
+  d.gmailAliasEnabled = form.elements.gmailAliasEnabled.checked;
   delete d.testTo;
   const result = await api('saveSettings',TOKEN,d);
   if (resultMessage(result)){
@@ -1012,7 +1672,6 @@ async function previewReport(){
   const result = await api('getReportPreview',TOKEN);
   if (!result.ok) throw new Error('สร้างรายงานไม่ได้');
   FORM = null;
-  // allow-same-origin เพื่อให้สั่งพิมพ์ได้ (รายงานไม่มีสคริปต์)
   modal('พรีวิวรายงาน',
     '<iframe id="reportFrame" title="รายงาน" sandbox="allow-same-origin allow-modals" style="width:100%;height:65vh;border:0"></iframe>',
     button('พิมพ์ / บันทึก PDF','printReport') + button('ปิด','closeModal')
@@ -1023,7 +1682,7 @@ function printReport(){
   const frame = $('reportFrame');
   if (!frame) return;
   try { frame.contentWindow.focus(); frame.contentWindow.print(); }
-  catch(e){ toast('เบราว์เซอร์ไม่อนุญาตพิมพ์เฟรม ใช้เมนูพิมพ์ของเบราว์เซอร์แทน'); }
+  catch(e){ toast('เบราว์เซอร์ไม่อนุญาตให้พิมพ์จากหน้าต่างนี้ ใช้เมนูพิมพ์ของเบราว์เซอร์แทน','err'); }
 }
 
 function downloadCsv(name,headers,rows){
@@ -1053,15 +1712,19 @@ function exportPeople(){
     PEOPLE.map(p => [p.fullName,p.position,p.status,p.licenseNo,p.licenseScore,p.licenseExpire,p.email,p.phone]));
 }
 
-async function mutation(name,args,message){
-  if (message && !confirm(message)) return;
+async function mutation(name,args,message,okText,danger){
+  if (message && !(await ask(message,{ok:okText || 'ยืนยัน',danger:!!danger}))) return;
   const result = await api(name,TOKEN,...args);
   if (!resultMessage(result)) return;
   await refreshBoot();
   await navigate(PAGE);
 }
-async function adminJob(name,message){
-  if (message && !confirm(message)) return;
+function recipientText(){
+  const n = SETTINGS ? String(SETTINGS.reportEmails || '').split(/[,;\s]+/).filter(Boolean).length : 0;
+  return n ? 'ส่งถึง ' + n + ' อีเมล' : 'ส่งอีเมล';
+}
+async function adminJob(name,message,okText){
+  if (message && !(await ask(message,{ok:okText || 'ยืนยัน'}))) return;
   const result = await api(name,TOKEN);
   resultMessage(result);
   await refreshBoot();
@@ -1075,7 +1738,42 @@ const ACTIONS = {
     $('loginForm').classList.toggle('hide');
     $('registerForm').classList.toggle('hide');
     $('loginMsg').innerHTML = '';
+    if (!$('registerForm').classList.contains('hide')){ toggleRegisterLicense(); loadPrivacyBox(); }
   },
+  showPrivacy:() => openPrivacy(false),
+  askPrivacy:() => openPrivacy(true),
+  acceptPrivacy:async () => {
+    const result = await api('acceptPrivacy',TOKEN);
+    if (!resultMessage(result)) return;
+    closeModal(true);
+    await refreshBoot();
+    if (PAGE === 'profile' || PAGE === 'home') await navigate(PAGE);
+  },
+  editCqi:openCqiForm,
+  backToKpi:async () => {
+    if (DIRTY && !(await ask('มีข้อมูลที่ยังไม่ได้บันทึก',{ok:'ย้อนกลับโดยไม่บันทึก',danger:true,cancel:'กลับไปแก้ต่อ'}))) return;
+    if (CQI_CTX) return viewKpi(CQI_CTX.kpi.id);
+  },
+  deleteCqi:async id => {
+    if (!(await ask('ลบบันทึก CQI นี้ถาวร',{ok:'ลบบันทึก',danger:true}))) return;
+    const result = await api('deleteCqi',TOKEN,id);
+    if (!resultMessage(result)) return;
+    await reloadKpiAndView(CQI_CTX.kpi.id);
+  },
+  sendKpiReminder:() => adminJob('sendKpiReminderNow','ส่งอีเมลเตือนผู้รับผิดชอบ KPI ที่ค้างรายงานทุกคน และส่งสรุปให้ผู้รับรายงาน','ส่งอีเมลเตือน'),
+  hideToast:() => $('toast').classList.add('hide'),
+  openTheme:openThemePicker,
+  installApp:installApp,
+  toggleMode:() => setTheme(null,isDark() ? 'light' : 'dark'),
+  pickAccent:id => { setTheme(id,null); openThemePicker(); },
+  pickMode:id => { setTheme(null,id); openThemePicker(); },
+  recordKpi:async id => {
+    const item = (BOOT.kpi.mine || []).find(m => m.id === id), year = item && item.year || BOOT.kpi.current;
+    if (!KPI || KPI.year !== year || !isFresh('kpi')) setPageData('kpi',await api('listKPI',TOKEN,year));
+    openKpiForm(id);
+  },
+  toggleMonths:() => { if (FORM && FORM.type === 'kpi'){ FORM.showAll = !FORM.showAll; applyFrequencyLock(); } },
+  settingsTab:id => showSettingsTab(id),
   saveApi:() => {
     const url = $('apiUrl').value.trim();
     if (!validApiUrl(url)) throw new Error('ลิงก์ต้องเป็น Web App และลงท้าย /exec');
@@ -1084,66 +1782,78 @@ const ACTIONS = {
   },
   mobileMenu:() => $('side').classList.toggle('open'),
   logout:doLogout,
-  refresh:async () => { await refreshBoot(); await navigate(PAGE); },
-  closeModal:() => closeModal(),
+  refresh:async () => { await refreshBoot('',true); await navigate(PAGE); },
+  closeModal:requestCloseModal,
   saveForm:saveForm,
   editKpi:openKpiForm,
   viewKpi:viewKpi,
-  filterKpi:id => { FILTER = id; renderKpi(); },
+  filterKpi:id => { FILTER = id; storedSet('pt_kpi_filter_' + ME.userId,id); renderKpi(); },
   exportKpi:exportKpi,
-  deleteKpi:id => mutation('deleteKPI',[id],'ลบ KPI จากระบบ? แถวต้นทางจะไม่ถูกลบ'),
+  deleteKpi:id => mutation('deleteKPI',[id],'ลบ KPI นี้ออกจากระบบ (แถวในไฟล์ต้นฉบับยังอยู่ และบันทึก CQI ยังเก็บไว้)','ลบ KPI',true),
   syncKpi:async () => {
-    if (!confirm('นำเข้าจาก Drive? รายการอื่นจะคงอยู่ และสำรองไว้ที่ KPI_PREV')) return;
+    if (!(await ask('ดึงตัวเลขจากไฟล์ KPI ต้นฉบับมาเติมในระบบ (ข้อมูลเดิมถูกสำรองไว้ก่อน และช่องว่างในไฟล์จะไม่ลบค่าในระบบ)',{ok:'อัปเดตจากไฟล์'}))) return;
     const result = await api('syncKPI',TOKEN);
     if (!result.ok){ resultMessage(result); return; }
     await refreshBoot();
-    KPI = await api('listKPI',TOKEN,KPI && KPI.year || BOOT.kpi.current);
     await navigate('kpi');
     resultMessage(result);
   },
   pushKpi:async () => {
-    if (!confirm('ส่งข้อมูล KPI ปีนี้กลับ Drive? เซลล์สูตรจะถูกข้าม และค่าว่างจะไม่ทับต้นทาง')) return;
+    if (!(await ask('เขียนผล KPI ปีงบ ' + KPI.year + ' ลงไฟล์ต้นฉบับ (สำรองไฟล์ก่อนอัตโนมัติ ไม่เขียนทับเซลล์สูตร และไม่ลบค่าที่ระบบไม่มี)',{ok:'บันทึกลงไฟล์'}))) return;
     resultMessage(await api('pushKPI',TOKEN,KPI.year));
   },
   editPerson:openPersonForm,
-  deletePerson:id => mutation('deletePersonnel',[id],'ลบบุคลากรและบัญชีที่เชื่อมโยงทั้งหมด?'),
+  deletePerson:id => mutation('deletePersonnel',[id],'ลบบุคลากรคนนี้ พร้อมบัญชีผู้ใช้และรูปโปรไฟล์ถาวร','ลบบุคลากร',true),
   exportPeople:exportPeople,
-  myProfile:async () => { PEOPLE = await api('listPersonnel',TOKEN); openPersonForm(ME.personnelId); },
-  changePassword:openChangePassword,
+  myProfile:async () => {
+    if (!isFresh('person')) setPageData('person',await api('listPersonnel',TOKEN));
+    openPersonForm(ME.personnelId);
+  },
+  changePassword:() => openChangePassword(false),
   resetPassword:openResetPassword,
   copyPassword:() => copy($('tempPassword').value),
   userActive:id => {
     const user = USERS.find(u => u.userId === id);
-    if (user) return mutation('setUserActive',[id,!user.active],'เปลี่ยนสถานะบัญชี ' + user.username + '?');
+    if (user) return mutation('setUserActive',[id,!user.active],(user.active ? 'ปิดบัญชี ' : 'อนุมัติและเปิดบัญชี ') + user.username,
+      user.active ? 'ปิดบัญชี' : 'เปิดบัญชี',user.active);
   },
   userRole:id => {
     const user = USERS.find(u => u.userId === id);
-    if (user) return mutation('setUserRole',[id,user.role === 'admin' ? 'user' : 'admin'],'เปลี่ยนสิทธิ์ ' + user.username + '?');
+    if (user) return mutation('setUserRole',[id,user.role === 'admin' ? 'user' : 'admin'],
+      (user.role === 'admin' ? 'ลดสิทธิ์ ' + user.username + ' เป็นผู้ใช้ทั่วไป' : 'ตั้ง ' + user.username + ' เป็นผู้ดูแลระบบ') + ' (ผู้ใช้ต้องเข้าสู่ระบบใหม่)',
+      user.role === 'admin' ? 'ลดสิทธิ์' : 'ตั้งเป็นผู้ดูแล');
   },
-  deleteUser:id => mutation('deleteUser',[id],'ลบบัญชีนี้? ข้อมูลบุคลากรยังคงอยู่'),
+  deleteUser:id => mutation('deleteUser',[id],'ลบบัญชีผู้ใช้นี้ (ข้อมูลในทะเบียนบุคลากรยังอยู่)','ลบบัญชี',true),
   refreshExpiry:async () => { BOOT.expiry = await api('getLicenseExpiryReport',TOKEN); renderExpiry(); },
   copyExpiry:() => copy(expiryText()),
-  shareExpiry:() => {
-    if (confirm('ยืนยันแชร์ข้อมูลบุคลากรไป LINE? กรุณาเลือกกลุ่มภายในที่ได้รับอนุญาต')){
+  shareExpiry:async () => {
+    if (await ask('ข้อความมีข้อมูลบุคลากร — แชร์เฉพาะกลุ่ม LINE ภายในหน่วย',{ok:'เปิด LINE เพื่อแชร์'})){
       window.open('https://line.me/R/msg/text/?' + encodeURIComponent(expiryText()),'_blank','noopener,noreferrer');
     }
   },
-  sendRoster:() => adminJob('sendRosterNow','ส่งสรุปใบประกอบไปอีเมลที่บันทึกไว้?'),
-  sendReport:() => adminJob('sendReportNow','ส่งรายงานแนบ PDF ตอนนี้?'),
+  sendRoster:() => adminJob('sendRosterNow','ส่งสรุปสถานะใบประกอบทุกคนให้ผู้รับรายงานตอนนี้',recipientText()),
+  sendReport:() => adminJob('sendReportNow','ส่งรายงานประจำเดือน (แนบ PDF) ให้ผู้รับรายงานตอนนี้',recipientText()),
   previewReport:previewReport,
   printReport:printReport,
-  ai:() => adminJob('aiRefresh','ส่งข้อมูลชื่อและตัวเลข KPI ไป Gemini เพื่อวิเคราะห์? ตรวจว่าไม่มีข้อมูลระบุตัวบุคคลในชื่อ KPI'),
+  ai:() => adminJob('aiRefresh','ส่งชื่อและตัวเลข KPI (ไม่มีข้อมูลบุคคล) ให้ Gemini วิเคราะห์ ใช้เวลาประมาณ 10–30 วินาที','วิเคราะห์เลย'),
   testEmail:async () => {
     const form = $('settingsForm');
     const result = await api('testEmail',TOKEN,form.elements.testTo.value.trim());
     resultMessage(result);
   },
   testLine:() => adminJob('testLine'),
-  sendLine:() => adminJob('sendLineNow','ส่งสรุปเข้ากลุ่ม LINE ที่ตั้งไว้?'),
-  backup:() => adminJob('backupNow','สำรอง Google Sheets ตอนนี้?'),
-  installTriggers:() => adminJob('installTriggersWeb','ตรวจและติดตั้งงานอัตโนมัติที่ยังไม่มี?'),
+  sendLine:() => adminJob('sendLineNow','ส่งสรุปใบประกอบเข้ากลุ่ม LINE ที่ตั้งไว้','ส่งเข้า LINE'),
+  backup:() => adminJob('backupNow','สำรองฐานข้อมูล ไฟล์ KPI ต้นฉบับ และรูปตอนนี้ (อาจใช้เวลา 1–2 นาที)','สำรองเลย'),
+  installTriggers:() => adminJob('installTriggersWeb','เปิดการทำงานอัตโนมัติที่ยังไม่ได้เปิด (แจ้งเตือนรายวัน สำรองข้อมูล รายงานประจำเดือน)','เปิดใช้งาน'),
   editModule:openModuleForm,
-  deleteModule:id => mutation('deleteModule',[id],'ลบโมดูลนี้?'),
+  pickIcon:icon => {
+    const form = $('editForm');
+    if (!form || !form.elements.icon) return;
+    form.elements.icon.value = icon;
+    $('iconPreview').innerHTML = iconHtml(icon);
+    DIRTY = true;
+  },
+  deleteModule:id => mutation('deleteModule',[id],'ลบโมดูลนี้ออกจากเมนู','ลบโมดูล',true),
   moduleUp:id => mutation('moveModule',[id,'up']),
   moduleDown:id => mutation('moveModule',[id,'down']),
   openModule:url => {
@@ -1154,11 +1864,17 @@ const ACTIONS = {
 
 document.addEventListener('click',event => {
   const pageButton = event.target.closest('[data-page]');
-  if (pageButton){ task(() => navigate(pageButton.dataset.page)); return; }
+  if (pageButton){
+    const page = pageButton.dataset.page, filter = pageButton.dataset.filter;
+    if (filter && page === 'kpi'){ FILTER = filter; KPI_FILTER_READY = true; }
+    if (filter && page === 'settings') storedSet('pt_settings_tab',filter);
+    task(() => navigate(page),pageButton);
+    return;
+  }
   const actionButton = event.target.closest('[data-act]');
   if (!actionButton) return;
   const action = ACTIONS[actionButton.dataset.act];
-  if (action) task(() => action(actionButton.dataset.id || ''));
+  if (action) task(() => action(actionButton.dataset.id || ''),actionButton);
 });
 
 document.addEventListener('submit',event => {
@@ -1172,6 +1888,8 @@ document.addEventListener('submit',event => {
 
 document.addEventListener('input',event => {
   if (event.target.closest('#editForm')) DIRTY = true;
+  if (/^m\d+$/.test(event.target.name || '') && FORM && FORM.type === 'kpi') monthHint(Number(event.target.name.slice(1)));
+  if (event.target.name === 'icon' && $('iconPreview')) $('iconPreview').innerHTML = iconHtml(event.target.value);
   if (event.target.id === 'kpiSearch'){
     SEARCH = event.target.value; renderKpiRows();
   }
@@ -1179,19 +1897,42 @@ document.addEventListener('input',event => {
 
 document.addEventListener('change',event => {
   if (event.target.closest('#editForm')) DIRTY = true;
-  if (event.target.name === 'freq' && FORM && FORM.type === 'kpi') applyFrequencyLock();
+  if ((event.target.name === 'freq' || event.target.name === 'year') && FORM && FORM.type === 'kpi') applyFrequencyLock();
   if (event.target.name === 'position' && FORM && FORM.type === 'person') toggleLicenseFields();
+  if (event.target.name === 'position' && event.target.form === $('registerForm')) toggleRegisterLicense();
+  if (event.target.name === 'rosterFreq') toggleRosterFields(true);
   if (event.target.id === 'photoInput') task(uploadPhoto);
   if (event.target.id === 'yearSelect'){
     task(async () => {
-      KPI = await api('listKPI',TOKEN,event.target.value);
+      setPageData('kpi',await api('listKPI',TOKEN,event.target.value));
       if (PAGE === 'kpi') renderKpi();
     });
   }
 });
 
 $('modal').addEventListener('click',event => {
-  if (event.target === $('modal')) closeModal();
+  if (event.target === $('modal')) task(requestCloseModal);
+});
+
+// ช่องที่ต้องกรอกอยู่ในแท็บที่ซ่อน — เปิดแท็บนั้นให้อัตโนมัติ
+document.addEventListener('invalid',event => {
+  const pane = event.target.closest && event.target.closest('.tab-pane');
+  if (pane && pane.classList.contains('hide')) showSettingsTab(pane.dataset.tab);
+},true);
+
+// คีย์ลัด: Esc ปิดหน้าต่าง / Ctrl+S หรือ ⌘+S บันทึก
+document.addEventListener('keydown',event => {
+  if (event.key === 'Escape'){
+    if (ASK){ ASK(false); return; }
+    if (!$('modal').classList.contains('hide')){ event.preventDefault(); task(requestCloseModal); return; }
+    if ($('side').classList.contains('open')) $('side').classList.remove('open');
+    return;
+  }
+  if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === 's'){
+    if (ASK || !ME) return;
+    if (!$('modal').classList.contains('hide') && $('editForm')){ event.preventDefault(); task(saveForm); }
+    else if ($('settingsForm')){ event.preventDefault(); task(saveSettings); }
+  }
 });
 
 window.addEventListener('beforeunload',event => {
@@ -1200,8 +1941,62 @@ window.addEventListener('beforeunload',event => {
   }
 });
 
+try {
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',() => {
+    if (document.documentElement.dataset.mode === 'auto') setTheme(null,null);
+  });
+} catch(e){}
+renderThemeButtons();
+
+/* ================= PWA (เฉพาะหน้าเว็บ GitHub Pages) ================= */
+
+// ลิงก์ /exec ของ Apps Script แสดงหน้าเว็บในกรอบของ Google จึงติดตั้งเป็นแอปไม่ได้
+const PWA_OK = !GAS && location.protocol === 'https:' && 'serviceWorker' in navigator;
+let INSTALL_EVENT = null;
+function isInstalled(){
+  return navigator.standalone === true ||
+    !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+}
+function renderInstall(){
+  document.querySelectorAll('.install-btn').forEach(b => b.classList.toggle('hide',!PWA_OK || isInstalled()));
+}
+async function installApp(){
+  if (INSTALL_EVENT){
+    const event = INSTALL_EVENT;
+    INSTALL_EVENT = null;
+    event.prompt();
+    const choice = await event.userChoice;
+    if (choice.outcome === 'accepted') toast('ติดตั้งแล้ว เปิดแอปได้จากหน้าจอหลัก');
+    return;
+  }
+  FORM = null;
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const steps = ios
+    ? ['เปิดหน้านี้ใน Safari','กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น)','เลือก "เพิ่มไปยังหน้าจอโฮม" แล้วกด "เพิ่ม"']
+    : /Android/.test(ua)
+      ? ['เปิดหน้านี้ใน Chrome','กดเมนู ⋮ มุมขวาบน','เลือก "ติดตั้งแอป" หรือ "เพิ่มลงในหน้าจอหลัก"']
+      : ['เปิดหน้านี้ใน Chrome หรือ Edge','กดไอคอนติดตั้งที่ท้ายช่องที่อยู่เว็บ หรือเปิดเมนูของเบราว์เซอร์','เลือก "ติดตั้ง PT Digital Center"'];
+  modal('ติดตั้งแอป','<ol>' + steps.map(s => '<li>' + escapeHtml(s) + '</li>').join('') + '</ol>' +
+    '<p><small>ถ้าเปิดลิงก์จาก LINE ให้เปิดในเบราว์เซอร์ของเครื่องก่อน · ถ้าติดตั้งไว้แล้ว ให้เปิดจากไอคอนบนหน้าจอหลัก</small></p>');
+}
+function setupPwa(){
+  if (!PWA_OK) return;
+  [['manifest','manifest.webmanifest'],['icon','icon-192.png'],['apple-touch-icon','apple-touch-icon.png']].forEach(x => {
+    const el = document.createElement('link');
+    el.rel = x[0]; el.href = x[1];
+    document.head.appendChild(el);
+  });
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('PWA: ' + e.message));
+  window.addEventListener('beforeinstallprompt',event => { event.preventDefault(); INSTALL_EVENT = event; renderInstall(); });
+  window.addEventListener('appinstalled',() => { INSTALL_EVENT = null; renderInstall(); });
+  window.addEventListener('offline',() => toast('ไม่มีอินเทอร์เน็ต — ยังบันทึกข้อมูลไม่ได้','warn'));
+  renderInstall();
+}
+setupPwa();
+
 async function initialize(){
-  if (!GAS){
+  if (!GAS && !DEFAULT_API_URL){
     $('apiConfig').classList.remove('hide');
     $('apiUrl').value = getApiUrl();
   }
@@ -1210,9 +2005,7 @@ async function initialize(){
   storedRemove('pt_token');
   if (!token || (!GAS && !validApiUrl(getApiUrl()))) return;
   await task(async () => {
-    const profile = await api('ping',token);
-    if (!profile){ storedRemove('pt_token',true); return; }
-    TOKEN = token; ME = profile;
+    TOKEN = token;
     storedSet('pt_token',token,true);
     await showApp();
   });
