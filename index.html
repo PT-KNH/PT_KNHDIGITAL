@@ -311,7 +311,7 @@ html[data-mode="dark"][data-accent="blue"]{--accent:#38BDF8;--accent-ink:#04131F
 <script>
 'use strict';
 
-const CLIENT_VERSION = 'v1.9.2';
+const CLIENT_VERSION = 'v1.9.3';
 const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbx20_L_a01MRmrUeaHh4PgVklj-bObTcx0iLak5Y1RGJFw7o1I2dj4P68fN1beSiwHmrw/exec';
 const API_TIMEOUT_MS = 120000;
 
@@ -981,7 +981,8 @@ function renderKpi(){
       '<option value="' + escapeHtml(y) + '" ' + (y === KPI.year ? 'selected' : '') + '>ปีงบ ' + escapeHtml(y) + '</option>'
     ).join('') + '</select>' +
     (admin ? button('เพิ่ม KPI','editKpi','','primary') : '') +
-    button('ดาวน์โหลด CSV','exportKpi') + '</div>' +
+    button('ดาวน์โหลด CSV','exportKpi') +
+    (admin && s.overdue ? button('แชร์ KPI ค้างเข้า LINE','shareKpi') : '') + '</div>' +
     (admin ? '<details class="more"><summary>ซิงก์กับไฟล์ KPI ต้นฉบับใน Drive</summary>' +
       '<p><small>"อัปเดตจากไฟล์ต้นฉบับ" ดึงตัวเลขจากไฟล์มาเติมในระบบ · "บันทึกลงไฟล์ต้นฉบับ" เขียนผลจากระบบกลับไปในไฟล์ ' +
       '(สำรองไฟล์ให้ก่อนอัตโนมัติ ไม่เขียนทับเซลล์สูตร)</small></p>' +
@@ -1029,6 +1030,26 @@ function renderKpiRows(){
     '<div style="margin-top:4px">' + kpiBadges(k) + '</div>' +
     '<div class="tools" style="margin:8px 0 0">' + kpiActions(k) + '</div></div>'
   ).join('') || '<div class="panel">' + escapeHtml(empty) + '</div>') + '</div>';
+}
+
+// ข้อความตาม KPI ค้างรายงาน แยกตามผู้รับผิดชอบ (มีแค่ชื่อ รหัส KPI และเดือน)
+function kpiShareText(){
+  const people = new Map();
+  KPI.rows.filter(k => k.overdue)
+    .sort((a,b) => Number(a.code.replace(/\D/g,'')) - Number(b.code.replace(/\D/g,'')))
+    .forEach(k => {
+      const owner = String(k.owner || '').trim() || 'ยังไม่ระบุผู้รับผิดชอบ', m = k.missingMonths;
+      const months = m.length > 4 ? m[0] + ' ถึง ' + m[m.length - 1] + ' รวม ' + m.length + ' เดือน' : m.join(', ');
+      if (!people.has(owner)) people.set(owner,new Map());
+      const groups = people.get(owner);
+      if (!groups.has(months)) groups.set(months,[]);
+      groups.get(months).push(k.code);
+    });
+  const parts = ['📊 KPI ค้างรายงาน ปีงบ ' + KPI.year];
+  people.forEach((groups,owner) => parts.push(owner + '\n' +
+    Array.from(groups,([months,codes]) => '• ' + codes.join(', ') + ' (' + months + ')').join('\n')));
+  if (BOOT.webAppUrl) parts.push('กรอกผลที่ ' + BOOT.webAppUrl);
+  return parts.join('\n\n');
 }
 
 // เดือนสุดท้ายที่ถึงรอบแล้วของปีงบนั้น (-1 = ยังไม่เริ่มปี)
@@ -1789,6 +1810,11 @@ const ACTIONS = {
   viewKpi:viewKpi,
   filterKpi:id => { FILTER = id; storedSet('pt_kpi_filter_' + ME.userId,id); renderKpi(); },
   exportKpi:exportKpi,
+  shareKpi:() => modal('แชร์ KPI ค้างรายงาน','<pre id="kpiShareText">' + escapeHtml(kpiShareText()) + '</pre>' +
+    '<p><small>มือถือ: กด "เปิด LINE เพื่อแชร์" แล้วเลือกกลุ่ม · คอมพิวเตอร์: กด "คัดลอกข้อความ" แล้ววางในแชต LINE</small></p>',
+    button('คัดลอกข้อความ','copyKpiShare') + button('เปิด LINE เพื่อแชร์','lineKpiShare','','primary')),
+  copyKpiShare:() => copy($('kpiShareText').textContent),
+  lineKpiShare:() => { window.open('https://line.me/R/share?text=' + encodeURIComponent($('kpiShareText').textContent),'_blank','noopener,noreferrer'); },
   deleteKpi:id => mutation('deleteKPI',[id],'ลบ KPI นี้ออกจากระบบ (แถวในไฟล์ต้นฉบับยังอยู่ และบันทึก CQI ยังเก็บไว้)','ลบ KPI',true),
   syncKpi:async () => {
     if (!(await ask('ดึงตัวเลขจากไฟล์ KPI ต้นฉบับมาเติมในระบบ (ข้อมูลเดิมถูกสำรองไว้ก่อน และช่องว่างในไฟล์จะไม่ลบค่าในระบบ)',{ok:'อัปเดตจากไฟล์'}))) return;
