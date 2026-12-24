@@ -117,7 +117,7 @@ td button{padding:4px 11px;font-size:14px;margin:2px}
 .hx-key span::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:3px solid var(--input-border)}
 .hx-key .n::before{background:var(--accent);border-color:var(--accent)}
 .hx-key .t::before{width:2px;height:15px;border:0;border-radius:0;background:var(--ink);opacity:.55;vertical-align:-3px}
-.hx-d{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.5fr) 132px;gap:4px 18px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.hx-d{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.5fr) 176px;gap:4px 18px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
 .hx-d>:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hx-t{position:relative;height:30px;margin:0 7px}
 .hx-t i,.hx-t u,.hx-t s,.hx-t b{position:absolute}
@@ -222,10 +222,10 @@ kbd{font:inherit;font-size:12px;border:1px solid var(--border);border-radius:5px
   .tools input{width:100%}
   .hx-d{grid-template-columns:minmax(0,1fr) auto}
   .hx-d .hx-t{grid-column:1/-1;grid-row:2}
-  .hx summary{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .hx summary{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))!important}
   .hx summary>:first-child,.hx summary>:last-child{grid-column:1/-1}
   .hx-l{grid-template-columns:minmax(0,1fr)}
-  .sheet table{font-size:12.5px}.sheet th,.sheet td{padding:3px 4px}
+  .sheet{padding:14px 10px;overflow-x:auto}.sheet table{font-size:12px}.sheet th,.sheet td{padding:3px}
   input,select,textarea{font-size:16px}
   #bottomNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--border);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   #bottomNav button{flex:1;background:transparent;border-color:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;padding:5px 2px;color:var(--muted);border-radius:12px}
@@ -355,7 +355,7 @@ html[data-mode="dark"][data-accent="blue"]{--accent:#38BDF8;--accent-ink:#04131F
 <script>
 'use strict';
 
-const CLIENT_VERSION = 'v1.11.0';
+const CLIENT_VERSION = 'v1.12.0';
 const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbx20_L_a01MRmrUeaHh4PgVklj-bObTcx0iLak5Y1RGJFw7o1I2dj4P68fN1beSiwHmrw/exec';
 const API_TIMEOUT_MS = 120000;
 
@@ -1413,10 +1413,12 @@ const HIST_FILTERS = {
   flag:['ต้องตรวจ',s => HIST.years.some(y => s.y[y] && s.y[y].flag)]
 };
 function histBase(){ return HIST.base[1] || HIST.end; }
+function histClosed(){ return HIST.closed || HIST.base; }
 function histCell(s){ return s.y[histBase()]; }
 function histName(s){ const c = histCell(s); return c ? c.name : s.name; }
 function histTrend(s){
-  return s.trend === 'up' ? badge('ดีขึ้น','green') : s.trend === 'down' ? badge('แย่ลง','amber') :
+  const run = s.run ? ' ' + s.run + ' ปีติด' : '';
+  return s.trend === 'up' ? badge('ดีขึ้น' + run,'green') : s.trend === 'down' ? badge('แย่ลง' + run,run ? 'red' : 'amber') :
     s.trend === 'same' ? badge('คงที่') : badge('ยังเทียบไม่ได้');
 }
 async function loadHistory(){
@@ -1450,16 +1452,26 @@ function histCounts(){
 }
 // ไม่ถึงเป้าในปีที่ปิดแล้ว: ตัวที่ไม่ผ่านซ้ำขึ้นก่อน
 function histFails(){
-  const b0 = HIST.base[0], b1 = HIST.base[1];
+  const b1 = HIST.base[1];
   if (!b1) return [];
-  const again = s => s.y[b0] && s.y[b0].ok === false && s.rel[b1].rel === 'same';
+  const years = histClosed();
+  const again = s => {
+    let n = 1;
+    for (let i = years.length - 2; i >= 0; i--){
+      const c = s.y[years[i]], next = s.rel[years[i + 1]];
+      if (!c || c.ok !== false || c.flag || !next || next.rel !== 'same') break;
+      n++;
+    }
+    return n;
+  };
   return HIST.series.filter(s => s.y[b1] && s.y[b1].ok === false && !s.y[b1].flag)
-    .map(s => ({s:s,again:!!again(s)})).sort((a,b) => Number(b.again) - Number(a.again));
+    .map(s => ({s:s,again:again(s)})).sort((a,b) => Number(b.again) - Number(a.again));
 }
 function histValue(v){ return v === '' || v == null ? '–' : String(Math.round(Number(v) * 100) / 100); }
 function histSummary(){
   const b0 = HIST.base[0], b1 = HIST.base[1];
   if (!b1) return '<div class="panel">ต้องมีผลของปีงบที่ปิดแล้วอย่างน้อย 2 ปีติดกันจึงสรุปแนวโน้มได้</div>';
+  const y0 = histClosed().length > 2 ? histClosed()[0] : '';
   const c = histCounts(), rows = HIST.series.filter(s => s.y[b1]);
   const empty = rows.filter(s => s.y[b1].v === '').length;
   const pct = x => Number(x) >= 0 && Number(x) <= 100;
@@ -1480,25 +1492,25 @@ function histSummary(){
           '<u style="left:' + Math.min(x,y) + '%;width:' + Math.abs(x - y) + '%"></u>' +
           (b.tv !== null && pct(b.tv) ? '<s style="left:' + Number(b.tv) + '%"></s>' : '') +
           '<b style="left:' + x + '%"></b><b class="' + (b.ok === false ? 'bad' : 'n') + '" style="left:' + y + '%"></b></div>' +
-          '<div>' + histValue(x) + ' → <b>' + histValue(y) + '</b><br>' + histTrend(s) + '</div></div>';
+          '<div>' + (y0 && s.y[y0] && s.rel[b0].rel === 'same' && s.y[y0].v !== '' ? '<small>' + histValue(s.y[y0].v) + ' → </small>' : '') + histValue(x) + ' → <b>' + histValue(y) + '</b><br>' + histTrend(s) + '</div></div>';
       }).join('') +
       (mixed ? '<p style="margin:10px 0 0"><small>บางตัวใช้วิธีคิดผลทั้งปีต่างกันในสองปี (ค่าเฉลี่ยรายเดือนกับค่าสรุปที่กรอก) ใช้ดูแนวโน้มได้ แต่ควรคิดวิธีเดียวกันก่อนใส่ในรายงานทางการ</small></p>' : '') + '</div>' : '') +
     '<div class="panel"><h3>เรื่องที่ควรทำ CQI (ไม่ถึงเป้าปี ' + b1 + ')</h3>' + (fails.map(f => {
       const x = f.s.y[b1];
       return '<p>' + escapeHtml(x.code + ' ' + x.name) + ' <b>' + histValue(x.v) + '</b> เป้า ' + escapeHtml(x.target) +
-        (f.again ? ' ' + badge('ไม่ถึงเป้า 2 ปีติด','red') : '') + (x.cqi.length ? ' ' + badge('มี CQI ' + x.cqi.length,'green') : ' ' + badge('ยังไม่มี CQI','amber')) + '</p>';
+        (f.again > 1 ? ' ' + badge('ไม่ถึงเป้า ' + f.again + ' ปีติด','red') : '') + (x.cqi.length ? ' ' + badge('มี CQI ' + x.cqi.length,'green') : ' ' + badge('ยังไม่มี CQI','amber')) + '</p>';
     }).join('') || '<p>ไม่มี</p>') + '</div>' +
     (flagged.length ? '<div class="panel"><h3>ตัวเลขที่ต้องตรวจก่อนนำไปรายงาน</h3>' + flagged.map(s => HIST.years.filter(y => s.y[y] && s.y[y].flag).map(y =>
       '<p>ปี ' + y + ' ' + escapeHtml(s.y[y].code + ' ' + s.y[y].name) + '<br><small>' + HIST_FLAG[s.y[y].flag] + '</small></p>').join('')).join('') +
       '<small>รายการเหล่านี้ยังไม่นับในแนวโน้ม</small></div>' : '');
 }
 function histList(){
-  const cols = 'grid-template-columns:minmax(0,1fr) repeat(' + HIST.years.length + ',92px) 112px';
+  const cols = '--n:' + HIST.years.length + ';grid-template-columns:minmax(0,1fr) repeat(' + HIST.years.length + ',92px) 112px';
   const rows = HIST.series.filter((HIST_FILTERS[HIST_FILTER] || HIST_FILTERS.all)[1]);
   let group = '';
   return '<div class="tools">' + Object.keys(HIST_FILTERS).map(f =>
       button(HIST_FILTERS[f][0] + ' (' + HIST.series.filter(HIST_FILTERS[f][1]).length + ')','histFilter',f,HIST_FILTER === f ? 'primary' : '')).join('') + '</div>' +
-    '<p><small>กดที่แถวเพื่อดูผลรายเดือนและ CQI</small></p>' +
+    '<p><small>แสดงปีงบ ' + HIST.end + ' กับย้อนหลังไม่เกิน 3 ปี (ปีที่ไม่มีข้อมูลจะไม่แสดง) · กดที่แถวเพื่อดูผลรายเดือนและ CQI</small></p>' +
     (rows.map(s => {
       const g = s.top === HIST.end ? s.group : 'ไม่มีคู่ในปีงบ ' + HIST.end, head = g !== group ? '<h4 style="margin:18px 0 8px">' + escapeHtml(group = g) + '</h4>' : '';
       const rel = s.rel[HIST.end], top = s.y[s.top];
@@ -1555,17 +1567,18 @@ function histSheet(){
   const b0 = HIST.base[0], b1 = HIST.base[1];
   if (!b1) return '<div class="panel">ต้องมีผลของปีงบที่ปิดแล้วอย่างน้อย 2 ปีติดกันจึงทำใบสรุปได้</div>';
   const c = histCounts(), num = s => Number(String(s.y[b1].code).replace(/\D/g,''));
-  const rows = HIST.series.filter(s => s.y[b1] && (s.y[b1].v !== '' || s.y[b0] && s.y[b0].v !== '')).sort((a,b) => num(a) - num(b));
+  const ys = histClosed();
+  const rows = HIST.series.filter(s => s.y[b1] && ys.some(y => s.y[y] && s.y[y].v !== '')).sort((a,b) => num(a) - num(b));
   const value = x => !x ? '–' : histValue(x.v) + (x.flag ? ' *' : '');
   const down = HIST.series.filter(s => s.trend === 'down').map(s => s.y[b1].code + (s.y[b1].ok ? ' (ยังถึงเป้า)' : ''));
   return '<div class="tools">' + button('พิมพ์ / บันทึกเป็น PDF','printSheet','','primary') + '</div>' +
-    '<article class="sheet"><h2>สรุปผลตัวชี้วัด หน่วยกายภาพบำบัด โรงพยาบาลเขื่องใน<br>ปีงบประมาณ ' + b0 + '–' + b1 + '</h2>' +
-    '<p>เทียบผลสองปีได้ ' + c.all + ' ตัวชี้วัด ดีขึ้น ' + c.up + ' แย่ลง ' + c.down + ' คงที่ ' + c.same +
+    '<article class="sheet"><h2>สรุปผลตัวชี้วัด หน่วยกายภาพบำบัด โรงพยาบาลเขื่องใน<br>ปีงบประมาณ ' + ys[0] + '–' + b1 + '</h2>' +
+    '<p>เทียบปี ' + b0 + ' กับ ' + b1 + ' ได้ ' + c.all + ' ตัวชี้วัด ดีขึ้น ' + c.up + ' แย่ลง ' + c.down + ' คงที่ ' + c.same +
       (down.length ? ' (ตัวที่แย่ลง: ' + escapeHtml(down.join(', ')) + ')' : '') + '</p>' +
-    '<table><thead><tr><th>รหัส</th><th>ตัวชี้วัด</th><th>เป้า</th><th>' + b0 + '</th><th>' + b1 + '</th><th>แนวโน้ม</th></tr></thead><tbody>' +
+    '<table><thead><tr><th>รหัส</th><th>ตัวชี้วัด</th><th>เป้า</th>' + ys.map(y => '<th>' + y + '</th>').join('') + '<th>แนวโน้ม</th></tr></thead><tbody>' +
     rows.map(s => '<tr><td class="c">' + escapeHtml(s.y[b1].code) + '</td><td>' + escapeHtml(s.y[b1].name) + '</td><td class="c">' + escapeHtml(s.y[b1].target) +
-      '</td><td class="c">' + value(s.y[b0]) + '</td><td class="c">' + value(s.y[b1]) + '</td><td class="c">' + ({up:'ดีขึ้น',down:'แย่ลง',same:'คงที่'}[s.trend] || '–') + '</td></tr>').join('') + '</tbody></table>' +
-    '<p><small>"–" ไม่มีผลหรือยังเทียบไม่ได้' + (rows.some(s => s.y[b1].flag) ? ' · * ตัวเลขรอตรวจสอบ' : '') + ' · จำนวนครั้งใช้ผลรวม ร้อยละใช้ค่าสรุปที่กรอกหรือค่าเฉลี่ยรายเดือน</small></p>' +
+      '</td>' + ys.map(y => '<td class="c">' + value(s.y[y]) + '</td>').join('') + '<td class="c">' + ({up:'ดีขึ้น',down:'แย่ลง',same:'คงที่'}[s.trend] || '–') + (s.run ? '<br>' + s.run + ' ปีติด' : '') + '</td></tr>').join('') + '</tbody></table>' +
+    '<p><small>"–" ไม่มีผลหรือยังเทียบไม่ได้' + (rows.some(s => ys.some(y => s.y[y] && s.y[y].flag)) ? ' · * ตัวเลขรอตรวจสอบ' : '') + ' · จำนวนครั้งใช้ผลรวม ร้อยละใช้ค่าสรุปที่กรอกหรือค่าเฉลี่ยรายเดือน</small></p>' +
     '<h4>เรื่องที่ต้องพัฒนาต่อ</h4><table><thead><tr><th>ตัวชี้วัด</th><th>ผลปี ' + b1 + ' / เป้า</th><th>แผนและผล CQI</th></tr></thead><tbody>' +
     (histFails().map(f => { const x = f.s.y[b1]; return '<tr><td>' + escapeHtml(x.code + ' ' + x.name) + '</td><td class="c">' + histValue(x.v) + ' / ' + escapeHtml(x.target) + '</td><td>' +
       (x.cqi.map(q => escapeHtml(q.action || q.cause) + ' (' + escapeHtml(q.status) + ')').join('<br>') || 'ยังไม่มีบันทึก CQI') + '</td></tr>'; }).join('') || '<tr><td colspan="3">ไม่มี</td></tr>') +
