@@ -328,6 +328,7 @@ html[data-mode="dark"][data-accent="blue"]{--accent:#38BDF8;--accent-ink:#04131F
         <button type="button" class="icon-btn" data-act="openTheme" id="themeBtn" aria-label="การแสดงผล (ธีมสี)" title="การแสดงผล"></button>
         <button type="button" class="icon-btn" data-act="toggleMode" id="modeBtn" aria-label="สลับโหมดมืดหรือสว่าง" title="สลับโหมดมืด/สว่าง"></button>
         <button type="button" class="icon-btn" data-act="refresh" id="refreshBtn">รีเฟรช</button></div>
+      <div id="visitBar" class="notice hide" role="status"></div>
       <div id="content"></div>
     </main>
   </div>
@@ -354,7 +355,7 @@ html[data-mode="dark"][data-accent="blue"]{--accent:#38BDF8;--accent-ink:#04131F
 <script>
 'use strict';
 
-const CLIENT_VERSION = 'v1.10.0';
+const CLIENT_VERSION = 'v1.11.0';
 const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbx20_L_a01MRmrUeaHh4PgVklj-bObTcx0iLak5Y1RGJFw7o1I2dj4P68fN1beSiwHmrw/exec';
 const API_TIMEOUT_MS = 120000;
 
@@ -506,7 +507,11 @@ function loginMessage(message,ok=false){
   $('loginMsg').innerHTML = '<div class="notice ' + (ok ? '' : 'error') + '">' +
     escapeHtml(message) + '</div>';
 }
+// ปุ่มที่ผู้เยี่ยมชมไม่เห็น (หลังบ้านปฏิเสธอยู่แล้ว)
+const VISIT_HIDE = ['editKpi','recordKpi','editCqi','myProfile','changePassword','askPrivacy','shareExpiry','copyExpiry','editPerson'];
+function isVisit(){ return !!ME && ME.role === 'visit'; }
 function button(label,action,id='',kind=''){
+  if (VISIT_HIDE.includes(action) && isVisit()) return '';
   return '<button type="button" class="' + escapeHtml(kind) + '" data-act="' +
     escapeHtml(action) + '" data-id="' + escapeHtml(id) + '">' + escapeHtml(label) + '</button>';
 }
@@ -825,8 +830,11 @@ async function doLogout(){
 
 /* ================= NAVIGATION / HOME ================= */
 
+function visitTime(ms){
+  return new Date(Number(ms)).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'}) + ' น.';
+}
 function renderNav(){
-  const pages = ['home','kpi','person','expiry','profile']
+  const pages = ['home','kpi','person','expiry'].concat(isVisit() ? [] : ['profile'])
     .concat(ME.role === 'admin' ? ['users','logs','settings','mods'] : []);
   $('nav').innerHTML = pages.map(page =>
     '<button type="button" data-page="' + page + '" class="' + (PAGE === page ? 'active' : '') + '"' +
@@ -836,8 +844,11 @@ function renderNav(){
     '<button type="button" data-act="openModule" data-id="' + escapeHtml(m.url) + '">' +
       iconHtml(m.icon) + ' ' + escapeHtml(m.name) + '</button>'
   ).join('');
+  $('visitBar').classList.toggle('hide',!isVisit());
+  if (isVisit()) $('visitBar').textContent = 'โหมดเยี่ยมชม ดูได้อย่างเดียว · ข้อมูลบุคลากรและใบประกอบเป็นตัวอย่าง' +
+    (BOOT.visitUntil ? ' · ใช้ได้ถึง ' + visitTime(BOOT.visitUntil) : '');
   $('who').textContent = ME.fullName + (ME.role === 'admin' ? ' (ผู้ดูแลระบบ)' : '');
-  const bottom = [['home','หน้าแรก'],['kpi','KPI'],['expiry','ใบประกอบ'],['profile','ฉัน']];
+  const bottom = [['home','หน้าแรก'],['kpi','KPI'],['expiry','ใบประกอบ'],isVisit() ? ['person','บุคลากร'] : ['profile','ฉัน']];
   $('bottomNav').innerHTML = bottom.map(b =>
     '<button type="button" data-page="' + b[0] + '" class="' + (PAGE === b[0] ? 'active' : '') + '">' +
       svg(b[0],22) + b[1] + '</button>'
@@ -1622,14 +1633,33 @@ function expiryText(){
 
 /* ================= USERS / RESET PASSWORD ================= */
 
+function visitPanel(){
+  const v = USERS.find(u => u.role === 'visit'), on = v && v.active && v.visitUntil > Date.now();
+  return '<div class="panel"><h3>โหมดเยี่ยมชม ' + badge(on ? 'เปิดอยู่' : 'ปิดอยู่',on ? 'green' : '') + '</h3>' +
+    '<p>ให้คนนอกดูระบบได้โดยแก้ไขไม่ได้ เห็นผล KPI จริง ส่วนชื่อและข้อมูลบุคลากรเป็นตัวอย่าง' +
+    (on ? '<br><b>ใช้ได้ถึง ' + escapeHtml(visitTime(v.visitUntil)) + '</b>' : '') + '</p><div class="tools" style="margin:0">' +
+    '<select id="visitDays" aria-label="จำนวนวันที่ใช้ได้">' + [1,3,7,14,30].map(n => '<option value="' + n + '"' + (n === 7 ? ' selected' : '') + '>ใช้ได้ ' + n + ' วัน</option>').join('') + '</select>' +
+    button(on ? 'สร้างรหัสใหม่' : 'เปิดและสร้างรหัส','visitOn','',on ? '' : 'primary') + (on ? button('ปิดทันที','visitOff','','danger') : '') + '</div></div>';
+}
+async function visitOn(){
+  const days = Number($('visitDays').value);
+  if (!(await ask('เปิดให้คนที่มีรหัสดูผล KPI จริงของหน่วยเป็นเวลา ' + days + ' วัน ควรได้รับอนุญาตจากหัวหน้าหน่วยงานก่อน',{ok:'เปิดและสร้างรหัส'}))) return;
+  const result = await api('setVisit',TOKEN,{days:days});
+  if (!result.ok){ resultMessage(result); return; }
+  await refreshBoot(); await navigate('users');
+  const text = 'เข้าชม PT Digital Center (ดูได้อย่างเดียว)\n' + (BOOT.webAppUrl || '') + '\nชื่อผู้ใช้: ' + result.username +
+    '\nรหัสผ่าน: ' + result.password + '\nใช้ได้ถึง ' + visitTime(result.until);
+  modal('รหัสเยี่ยมชม','<p>รหัสนี้แสดงครั้งเดียว ถ้าลืมให้สร้างใหม่</p><pre id="visitText">' + escapeHtml(text) + '</pre>',
+    button('คัดลอกข้อความ','copyVisit','','primary') + button('ปิด','closeModal'));
+}
 function renderUsers(){
-  $('content').innerHTML = table(
+  $('content').innerHTML = visitPanel() + table(
     ['ชื่อผู้ใช้','ชื่อ-สกุล','สิทธิ์','สถานะ','จัดการ'],
     USERS.map(u => [
       escapeHtml(u.username),escapeHtml(u.fullName),escapeHtml(u.role),
       badge(u.active ? 'ใช้งาน' : u.pending ? 'รออนุมัติ' : 'ปิดบัญชี',u.active ? 'green' : 'amber') +
         (u.mustChange ? ' ' + badge('รอเปลี่ยนรหัส','amber') : ''),
-      u.isMe ? 'บัญชีของคุณ' :
+      u.isMe ? 'บัญชีของคุณ' : u.role === 'visit' ? 'จัดการในกล่องโหมดเยี่ยมชม' :
         button(u.active ? 'ปิดบัญชี' : 'อนุมัติ/เปิด','userActive',u.userId) +
         button(u.role === 'admin' ? 'ลดสิทธิ์' : 'ตั้งแอดมิน','userRole',u.userId) +
         button('รีเซ็ตรหัส','resetPassword',u.userId) +
@@ -2069,6 +2099,9 @@ const ACTIONS = {
   histFilter:id => { HIST_FILTER = id; renderHistory(); },
   linkRel:id => { const p = id.split('|'); return setLink(p[0],p[1],p[2]); },
   printSheet:printSheet,
+  visitOn:visitOn,
+  visitOff:() => mutation('setVisit',[{off:true}],'ปิดโหมดเยี่ยมชม ผู้ที่เข้าอยู่จะถูกออกจากระบบทันที','ปิดทันที',true),
+  copyVisit:() => copy($('visitText').textContent),
   openYearForm:openYearForm,
   openYear:openYear,
   shareKpi:() => modal('แชร์ KPI ค้างรายงาน','<pre id="kpiShareText">' + escapeHtml(kpiShareText()) + '</pre>' +
@@ -2144,6 +2177,7 @@ const ACTIONS = {
   moduleUp:id => mutation('moveModule',[id,'up']),
   moduleDown:id => mutation('moveModule',[id,'down']),
   openModule:url => {
+    if (isVisit()){ toast('โหมดเยี่ยมชมเปิดลิงก์ไปยังระบบอื่นไม่ได้','warn'); return; }
     if (url.startsWith('#')) return navigate(url.slice(1));
     if (/^https:\/\//i.test(url)) window.open(url,'_blank','noopener,noreferrer');
   }
